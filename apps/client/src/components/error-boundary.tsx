@@ -3,6 +3,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react"
 import { Check, Copy } from "lucide-react"
 import { errorLog, type ReportedError } from "@doska/core"
 import { isDesktop } from "@/lib/platform"
+import { copyText } from "@/lib/clipboard"
 import { pluralize } from "@doska/utils"
 
 const ISSUE_URL = "https://github.com/romenkova/doska/issues/new"
@@ -93,7 +94,7 @@ export class ErrorBoundary extends Component<IProps, IState> {
       .filter(Boolean)
       .join("\n\n")
 
-    await navigator.clipboard?.writeText(report)
+    await copyText(report)
     this.setState({ copied: true })
     clearTimeout(this.timer)
     this.timer = setTimeout(() => this.setState({ copied: false }), 1000)
