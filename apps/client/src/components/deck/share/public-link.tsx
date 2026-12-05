@@ -9,6 +9,7 @@ import {
   apiUrl,
 } from "@doska/core"
 import { routes } from "@/lib/routes"
+import { copyText } from "@/lib/clipboard"
 
 interface IProps {
   boardId: string
@@ -32,7 +33,7 @@ export function PublicLink({ boardId }: IProps) {
   const busy = isPending || isPublishing || isUnpublishing
 
   function copy() {
-    void navigator.clipboard.writeText(url).then(() => {
+    void copyText(url).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     })

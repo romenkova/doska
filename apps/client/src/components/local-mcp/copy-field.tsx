@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { Button, cn } from "@doska/ui-kit"
 import { Check, Copy } from "lucide-react"
+import { copyText } from "@/lib/clipboard"
 
 interface IProps {
   label: string
@@ -12,7 +13,7 @@ export function CopyField({ label, value, display }: IProps) {
   const [copied, setCopied] = useState(false)
 
   function copy() {
-    void navigator.clipboard.writeText(value).then(() => {
+    void copyText(value).then(() => {
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     })

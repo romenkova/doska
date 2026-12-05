@@ -19,6 +19,7 @@
     "process:default",
     "opener:default",
     "dialog:default",
+    "clipboard-manager:allow-write-text",
     "fs:allow-write-file",
     "fs:allow-read-text-file",
     "fs:allow-write-text-file",
