@@ -36,6 +36,9 @@ overrides:
   hono: ^4.12.32
   '@hono/node-server': ^2.1.6
   glob@11: ^14.0.2
-  minimatch@10: ^11.0.1
+  minimatch@10: ^11.0.10
+  minimatch@11: ^11.0.10
+  cross-spawn: ^7.1.1
+  terser: ^5.51.3
   # drizzle-kit still pulls the deprecated @esbuild-kit chain, pinned to 0.18.
   esbuild@<0.24.3: ^0.25.12
