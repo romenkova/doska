@@ -4,12 +4,14 @@ import {
   deadlineStatus,
   formatDeadline,
   formatDeadlineShort,
-  localTimeZone,
+  formatSchedule,
+  inZone,
   todayIso,
   type DeadlineStatus,
 } from "@doska/utils"
 import { cn } from "./lib/cn"
 import { useDayChanged } from "./lib/use-day-changed"
+import { useTimeZone } from "./lib/use-time-zone"
 import type { DeadlineValue } from "./deadline-value"
 
 const CHIP_BY_STATUS: Record<DeadlineStatus, string> = {
@@ -30,12 +32,14 @@ interface IProps {
  */
 export function DeadlineChip({ value, className, done }: IProps) {
   useDayChanged()
-  const { deadline } = value
+  const zone = useTimeZone()
+  const shown = inZone(value, zone)
+  const { deadline } = shown
   const status = done || !deadline ? "upcoming" : deadlineStatus(deadline)
 
   return (
     <span
-      title={deadline ? titleOf(value) : undefined}
+      title={deadline ? titleOf(value, shown) : undefined}
       className={cn(
         "inline-flex items-center gap-1",
         "text-sm font-semibold tabular-nums md:text-xs",
@@ -45,7 +49,7 @@ export function DeadlineChip({ value, className, done }: IProps) {
     >
       <Calendar className="size-4 md:size-3.5 shrink-0" />
       <span className="whitespace-nowrap">
-        {deadline ? deadlineLabelOf(value, status) : null}
+        {deadline ? deadlineLabelOf(shown, status) : null}
       </span>
     </span>
   )
@@ -68,14 +72,12 @@ function deadlineLabelOf(value: DeadlineValue, status: DeadlineStatus): string {
   return withTime(day, value.deadlineTime)
 }
 
-function titleOf(value: DeadlineValue): string {
-  const end = withTime(formatDeadline(value.deadline!), value.deadlineTime)
-  const range =
-    value.startDate || value.startTime
-      ? `${withTime(formatDeadline(value.startDate ?? value.deadline!), value.startTime)} - ${end}`
-      : end
-  const zone = value.deadlineTz
-  return zone && zone !== localTimeZone() ? `${range} (${zone})` : range
+/** The full schedule, plus how it was set when that was in another zone. */
+function titleOf(stored: DeadlineValue, shown: DeadlineValue): string {
+  const title = formatSchedule(shown, formatDeadline)
+  if (stored.deadlineTz === shown.deadlineTz) return title
+  const original = formatSchedule(stored, formatDeadline)
+  return `${title} (${original} ${stored.deadlineTz})`
 }
 
 function withTime(day: string, time: string | null): string {

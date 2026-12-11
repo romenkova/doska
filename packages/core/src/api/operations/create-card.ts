@@ -1,4 +1,4 @@
-import { CARD_GROUPS } from "@doska/contract"
+import { CARD_GROUPS, normalizeSchedule, type Schedule } from "@doska/contract"
 import { generateKeyBetween } from "fractional-indexing"
 import { fallbackCard } from "../../seed"
 import { db } from "../db/db"
@@ -12,7 +12,7 @@ import type { Card } from "../../types"
 export async function createCard(
   columnId: string,
   content: Partial<
-    Pick<Card, "title" | "body" | "priority" | "tags" | "deadline">
+    Pick<Card, "title" | "body" | "priority" | "tags"> & Schedule
   > = {}
 ): Promise<string> {
   const column = await db.getColumn(columnId)
@@ -28,7 +28,7 @@ export async function createCard(
       null
     )
   const position = generateKeyBetween(null, first)
-  const card = {
+  const draft = {
     ...fallbackCard,
     id,
     columnId,
@@ -37,6 +37,7 @@ export async function createCard(
     ...content,
     deletedAt: null,
   }
+  const card = { ...draft, ...normalizeSchedule(draft) }
   await db.setCard(touchCard(card, CARD_GROUPS))
   sync.markDirty("cards", id)
   return id

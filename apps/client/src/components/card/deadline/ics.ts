@@ -1,4 +1,4 @@
-import { addDays, type DeadlineValue } from "@doska/ui-kit"
+import { addDays, zonedToUtc, type DeadlineValue } from "@doska/ui-kit"
 
 interface IcsCard {
   id: string
@@ -59,41 +59,6 @@ function eventTimes(schedule: DeadlineValue, deadline: string): string[] {
   const startDay = startDate ?? deadline
   const start = zonedToUtc(startDay, startTime ?? "00:00", zone)
   return [`DTSTART:${utcStamp(start)}`, `DTEND:${utcStamp(end)}`]
-}
-
-/** A wall-clock time in `zone` as the instant it names. */
-function zonedToUtc(date: string, time: string, zone: string): Date {
-  const [year, month, day] = date.split("-").map(Number)
-  const [hour, minute] = time.split(":").map(Number)
-  const wall = Date.UTC(year, month - 1, day, hour, minute)
-  // Measured twice so a guess on the wrong side of a DST switch corrects itself.
-  const first = wall - offsetOf(wall, zone)
-  return new Date(wall - offsetOf(first, zone))
-}
-
-/** How far `zone`'s clock is ahead of UTC at `instant`, in ms. */
-function offsetOf(instant: number, zone: string): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: zone,
-    hourCycle: "h23",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(new Date(instant))
-  const part = (type: string) =>
-    Number(parts.find((p) => p.type === type)?.value)
-  const asUtc = Date.UTC(
-    part("year"),
-    part("month") - 1,
-    part("day"),
-    part("hour"),
-    part("minute"),
-    part("second")
-  )
-  return asUtc - Math.floor(instant / 1000) * 1000
 }
 
 function utcStamp(date: Date): string {

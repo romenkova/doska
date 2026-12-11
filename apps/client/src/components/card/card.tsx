@@ -74,7 +74,7 @@ export const Card = memo(function Card({
           <CardMenu cardId={id} onEdit={open} onShowHistory={showHistory} />
         }
         onChangeBody={(body) => onPatch(id, { body })}
-        onChangeDeadline={(deadline) => onPatch(id, { deadline })}
+        onChangeDeadline={(schedule) => onPatch(id, schedule)}
         onChangePriority={(priority) => onPatch(id, { priority })}
         attachments={
           <CardAttachments className="pt-2" cardId={id} isReadonly />

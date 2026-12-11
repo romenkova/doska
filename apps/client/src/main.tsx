@@ -15,6 +15,7 @@ import { initErrorReporting } from "@/lib/error-reporting"
 import { initExternalLinks } from "@/lib/external-links"
 import { initFullscreen } from "@/lib/fullscreen"
 import { initZoom } from "@/lib/zoom"
+import { initTimeZone } from "@/lib/time-zone"
 import { requestPersistentStorage } from "@/lib/persist"
 import { routes } from "@/lib/routes"
 import { Router } from "./router.tsx"
@@ -44,6 +45,8 @@ trackAppHeight()
 if (isLinuxDesktop()) document.documentElement.classList.add("no-blur")
 
 initErrorReporting()
+
+initTimeZone()
 
 persistOnboardingSkip()
 

@@ -1,3 +1,4 @@
+import type { Schedule } from "@doska/contract"
 import type { CardPatch } from "../../data/mutations/card"
 import type { Card, HistoryEntry } from "../../types"
 import { db } from "../db/db"
@@ -6,24 +7,58 @@ import { currentUser, recordHistory, saveHistory } from "./record-history"
 
 const MERGE_WINDOW_MS = 5 * 60 * 1000
 
-type Field = Exclude<keyof CardPatch, "bodyConflict">
+/** Schedule edits share one history row, keyed `deadline`. */
+const SCHEDULE_EXTRAS = new Set<string>([
+  "deadlineTime",
+  "startDate",
+  "startTime",
+  "deadlineTz",
+])
 
-type FieldChange =
-  | { field: "body" }
-  | { field: Field; from: string | string[]; to: string | string[] }
+type Field = Exclude<
+  keyof CardPatch,
+  "bodyConflict" | "deadlineTime" | "startDate" | "startTime" | "deadlineTz"
+>
 
-function changedFields(before: Card, patch: CardPatch): Field[] {
-  return (Object.keys(patch) as (keyof CardPatch)[]).filter(
-    (field): field is Field =>
-      field !== "bodyConflict" &&
-      JSON.stringify(patch[field]) !== JSON.stringify(before[field])
+type Value = string | string[] | Schedule | null
+
+type FieldChange = { field: "body" } | { field: Field; from: Value; to: Value }
+
+function changedFields(before: Card, after: Card, patch: CardPatch): Field[] {
+  const fields = new Set<Field>()
+  for (const key of Object.keys(patch) as (keyof CardPatch)[]) {
+    if (key === "bodyConflict") continue
+    if (SCHEDULE_EXTRAS.has(key)) fields.add("deadline")
+    else fields.add(key as Field)
+  }
+  return [...fields].filter(
+    (field) =>
+      JSON.stringify(compared(before, field)) !==
+      JSON.stringify(compared(after, field))
   )
 }
 
-function valueOf(card: Card, field: Exclude<Field, "body">) {
+function compared(card: Card, field: Field) {
+  if (field === "deadline") return scheduleOf(card)
+  return card[field]
+}
+
+/** The whole schedule, so the row can be shown in each viewer's zone. */
+function scheduleOf(card: Card): Schedule | null {
+  if (!card.deadline) return null
+  return {
+    deadline: card.deadline,
+    deadlineTime: card.deadlineTime,
+    startDate: card.startDate,
+    startTime: card.startTime,
+    deadlineTz: card.deadlineTz,
+  }
+}
+
+function valueOf(card: Card, field: Exclude<Field, "body">): Value {
   if (field === "attachments")
     return card.attachments.map((attachment) => attachment.name)
-  if (field === "deadline") return card.deadline ?? ""
+  if (field === "deadline") return scheduleOf(card)
   return card[field]
 }
 
@@ -59,7 +94,7 @@ export async function recordEdit(
   patch: CardPatch,
   before: Card
 ): Promise<void> {
-  const fields = changedFields(before, patch)
+  const fields = changedFields(before, card, patch)
   if (fields.length === 0) return
 
   const column = await db.getColumn(card.columnId)

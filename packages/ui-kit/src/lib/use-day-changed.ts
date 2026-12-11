@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from "react"
-import { todayIso } from "@doska/utils"
+import { subscribeTimeZone, todayIso } from "@doska/utils"
 
 function subscribe(onChange: () => void) {
   const id = setInterval(onChange, 60_000)
   document.addEventListener("visibilitychange", onChange)
+  const unsubscribeZone = subscribeTimeZone(onChange)
   return () => {
     clearInterval(id)
+    unsubscribeZone()
     document.removeEventListener("visibilitychange", onChange)
   }
 }

@@ -1,3 +1,4 @@
+import type { Schedule } from "@doska/contract"
 import { TaskIndicator, cn } from "@doska/ui-kit"
 import { taskProgress, type TaskProgress } from "@doska/markdown"
 import type { ReactNode } from "react"
@@ -16,7 +17,7 @@ interface IProps {
   tasks?: TaskProgress
   isArchived?: boolean
   /** Omit to show the deadline without a picker. */
-  onChangeDeadline?: (deadline: string | null) => void
+  onChangeDeadline?: (schedule: Schedule) => void
   /** Omit to show the priority without a picker. */
   onChangePriority?: (priority: string) => void
   className?: string
@@ -47,7 +48,6 @@ export function CardMeta({
         <CardDeadline
           card={card}
           done={isArchived || (column?.done ?? false)}
-          value={card.deadline}
           onChange={onChangeDeadline}
         />
       )}

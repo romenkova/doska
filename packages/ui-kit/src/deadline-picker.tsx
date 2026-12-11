@@ -2,12 +2,13 @@ import { useState } from "react"
 import { format, isValid, parse } from "date-fns"
 import { CalendarPlus } from "lucide-react"
 import type { DateRange } from "react-day-picker"
-import { addDays, todayIso } from "@doska/utils"
+import { addDays, inZone, todayIso } from "@doska/utils"
 import { Calendar } from "./calendar"
 import { Checkbox } from "./checkbox"
 import { NO_DEADLINE, type DeadlineValue } from "./deadline-value"
 import { Input } from "./input"
 import { cn } from "./lib/cn"
+import { useTimeZone } from "./lib/use-time-zone"
 
 const ISO = "yyyy-MM-dd"
 
@@ -33,8 +34,21 @@ interface IProps {
   onAddToCalendar?: () => void
 }
 
-/** The deadline editor: a calendar with optional start date and times. */
-export function DeadlinePicker({ value, onChange, onAddToCalendar }: IProps) {
+/**
+ * The deadline editor: a calendar with optional start date and times. Edits
+ * happen in the user's zone, so what it hands back is in that zone too.
+ */
+export function DeadlinePicker({
+  value: stored,
+  onChange: save,
+  onAddToCalendar,
+}: IProps) {
+  const zone = useTimeZone()
+  const value = inZone(stored, zone)
+  function onChange(next: DeadlineValue) {
+    const timed = Boolean(next.deadlineTime || next.startTime)
+    save({ ...next, deadlineTz: timed ? zone : null })
+  }
   // Local, so a box ticked before anything is filled in stays ticked.
   const [isRange, setIsRange] = useState(value.startDate !== null)
   const [isTimed, setIsTimed] = useState(
@@ -175,6 +189,9 @@ export function DeadlinePicker({ value, onChange, onAddToCalendar }: IProps) {
             </label>
           ))}
         </div>
+      )}
+      {isTimed && value.deadline && (
+        <p className="px-3 pb-1.5 text-xs text-muted-foreground">{zone}</p>
       )}
       {value.deadline && (
         <button

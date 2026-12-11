@@ -22,8 +22,7 @@ export function DeadlineSub({
         <Suspense fallback={null}>
           <DeadlineCalendar
             card={card}
-            value={card.deadline}
-            onSelect={(deadline) => onPatch({ deadline })}
+            onSelect={(schedule) => onPatch(schedule)}
           />
         </Suspense>
       </MenuContent>

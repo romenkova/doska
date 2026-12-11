@@ -1,17 +1,17 @@
 // Deadlines are plain `YYYY-MM-DD` calendar dates. This package keeps no
 // runtime dependencies so the server can load it as freely as the clients.
 
+import { localTimeZone, wallClock } from "./zones"
+
 export type DeadlineStatus = "overdue" | "soon" | "upcoming"
 
 /** How far ahead the app's upcoming view looks. */
 export const UPCOMING_DAYS = 60
 
-/** Local `YYYY-MM-DD` for today, the reference point for every status below. */
+/** `YYYY-MM-DD` for today in the user's zone, the reference point for every
+ * status below. */
 export function todayIso(): string {
-  const d = new Date()
-  const month = String(d.getMonth() + 1).padStart(2, "0")
-  const day = String(d.getDate()).padStart(2, "0")
-  return `${d.getFullYear()}-${month}-${day}`
+  return wallClock(Date.now(), localTimeZone()).date
 }
 
 /** The `YYYY-MM-DD` `days` away from `iso`. Parsed as UTC and shifted in UTC, so
@@ -90,9 +90,4 @@ export function longDate(iso: string): string {
     year: sameYear ? undefined : "numeric",
     timeZone: "UTC",
   })
-}
-
-/** The IANA zone this device runs in, e.g. `Europe/Berlin`. */
-export function localTimeZone(): string {
-  return Intl.DateTimeFormat().resolvedOptions().timeZone
 }

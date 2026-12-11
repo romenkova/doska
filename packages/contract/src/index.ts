@@ -18,6 +18,7 @@ import type {
 export * from "./schemas"
 export * from "./card-id"
 export * from "./retention"
+export * from "./schedule"
 export { contract } from "./contract"
 
 export type Attachment = z.infer<typeof AttachmentSchema>

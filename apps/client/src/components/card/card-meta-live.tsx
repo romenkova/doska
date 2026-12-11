@@ -22,7 +22,7 @@ export function CardMetaLive({ cardId, body, className }: IProps) {
       card={card}
       column={column}
       body={body}
-      onChangeDeadline={(deadline) => updateCard({ deadline })}
+      onChangeDeadline={(schedule) => updateCard(schedule)}
       onChangePriority={(priority) => updateCard({ priority })}
       className={className}
     />
