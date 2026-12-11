@@ -16,7 +16,7 @@ import {
 
 const DB_NAME = "deck"
 // Bump when a record schema gains a field: the upgrade backfills its default.
-export const VERSION = 18
+export const VERSION = 19
 
 function backfillDefaults(store: IDBObjectStore) {
   const request = store.openCursor()
@@ -52,6 +52,9 @@ class DeckDB extends IDB {
       history.createIndex(HISTORY_BY_ENTITY, "entityId")
     if (!history.indexNames.contains(HISTORY_BY_CREATED))
       history.createIndex(HISTORY_BY_CREATED, "createdAt")
+
+    // Builds before sidebar sync stored the pulled sidebar layout as a board.
+    tx.objectStore(DASHBOARDS).delete("layout")
 
     for (const store of [CARDS, COLUMNS, DASHBOARDS])
       backfillDefaults(tx.objectStore(store))
