@@ -1,10 +1,12 @@
 import { createContext, useContext } from "react"
 
 export type Theme = "dark" | "light"
+export type ThemePreference = Theme | "system"
 
 export interface ThemeValue {
   theme: Theme
-  setTheme: (theme: Theme) => void
+  preference: ThemePreference
+  setPreference: (preference: ThemePreference) => void
 }
 
 export const ThemeCtx = createContext<ThemeValue | undefined>(undefined)

@@ -1,10 +1,10 @@
 import { useEffect, useState, type ReactNode } from "react"
-import { ThemeCtx, type Theme } from "./theme-context"
+import { ThemeCtx, type Theme, type ThemePreference } from "./theme-context"
 
 const DARK_QUERY = "(prefers-color-scheme: dark)"
 
-function isTheme(value: string | null): value is Theme {
-  return value === "dark" || value === "light"
+function isPreference(value: string | null): value is ThemePreference {
+  return value === "dark" || value === "light" || value === "system"
 }
 
 function systemTheme(): Theme {
@@ -12,17 +12,16 @@ function systemTheme(): Theme {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
+  const [preference, setPreferenceState] = useState<ThemePreference>(() => {
     const stored = localStorage.getItem("theme")
-    return isTheme(stored) ? stored : systemTheme()
+    return isPreference(stored) ? stored : "system"
   })
+  const [system, setSystem] = useState<Theme>(systemTheme)
+  const theme = preference === "system" ? system : preference
 
   useEffect(() => {
     const query = window.matchMedia(DARK_QUERY)
-    const onChange = () => {
-      localStorage.removeItem("theme")
-      setThemeState(systemTheme())
-    }
+    const onChange = () => setSystem(systemTheme())
     query.addEventListener("change", onChange)
     return () => query.removeEventListener("change", onChange)
   }, [])
@@ -32,13 +31,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     document.documentElement.classList.add(theme)
   }, [theme])
 
-  const setTheme = (next: Theme) => {
+  const setPreference = (next: ThemePreference) => {
     localStorage.setItem("theme", next)
-    setThemeState(next)
+    setPreferenceState(next)
   }
 
   return (
-    <ThemeCtx.Provider value={{ theme, setTheme }}>
+    <ThemeCtx.Provider value={{ theme, preference, setPreference }}>
       {children}
     </ThemeCtx.Provider>
   )
