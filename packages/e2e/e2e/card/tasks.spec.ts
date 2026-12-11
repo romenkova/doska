@@ -5,7 +5,6 @@ import {
   cardPanel,
   createBoard,
   editCardBody,
-  panelField,
   retitleCard,
 } from "../helpers"
 
@@ -39,7 +38,9 @@ test.describe("card tasks", () => {
     await expect(card(page, "Checklist")).toContainText("1/2")
   })
 
-  test("clicking a task's label in card preview ticks it", async ({ page }) => {
+  test("clicking a task's label in card preview does not tick it", async ({
+    page,
+  }) => {
     await createBoard(page)
     await addCard(page, "To Do")
     await retitleCard(page, "Untitled card", "Labels")
@@ -51,11 +52,6 @@ test.describe("card tasks", () => {
     await expect(
       page.getByRole("button", { name: "Edit", exact: true })
     ).toBeVisible()
-
-    await preview.getByText("First", { exact: true }).click()
-    await expect(card(page, "Labels")).toContainText("1/2")
-    // Still in preview: the click ticked the box instead of opening the editor.
-    await expect(panelField(page, "Notes")).toHaveCount(0)
 
     await preview.getByText("First", { exact: true }).click()
     await expect(card(page, "Labels")).toContainText("0/2")
