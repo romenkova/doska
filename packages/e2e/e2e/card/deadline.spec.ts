@@ -77,7 +77,9 @@ test.describe("card deadline", () => {
     const addToCalendar = picker.getByRole("button", {
       name: "Add to calendar",
     })
-    await expect(picker.getByRole("button", { name: "Today" })).toBeVisible()
+    await expect(
+      picker.getByRole("button", { name: "Today", exact: true })
+    ).toBeVisible()
     await expect(addToCalendar).toBeHidden()
 
     await picker.getByRole("button", { name: "In 7d", exact: true }).click()

@@ -275,7 +275,13 @@ export async function setDeadline(
   await menu(page, "Deadline")
     .getByRole("button", { name: preset, exact: true })
     .click()
-  // Picking keeps the menu open for the time fields, so close it by hand.
+  await closeDeadlinePicker(page)
+}
+
+/** Picking keeps the menu open for the time fields: Escape out of both levels. */
+export async function closeDeadlinePicker(page: Page): Promise<void> {
+  await page.keyboard.press("Escape")
+  await expect(menu(page, "Deadline")).toBeHidden()
   await page.keyboard.press("Escape")
   await expect(menu(page, "Card actions")).toBeHidden()
 }

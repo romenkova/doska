@@ -12,7 +12,12 @@ export default function DeadlineCalendar({
 }) {
   return (
     // The menu's typeahead would otherwise eat keys typed into the time fields.
-    <div onKeyDown={(e) => e.stopPropagation()} className="bg-background">
+    <div
+      onKeyDown={(e) => {
+        if (e.key !== "Escape") e.stopPropagation()
+      }}
+      className="bg-background"
+    >
       <DeadlinePicker
         value={card}
         onChange={onSelect}

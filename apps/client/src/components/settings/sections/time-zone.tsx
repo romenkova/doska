@@ -25,6 +25,7 @@ export function TimeZoneSection() {
           </span>
         </span>
         <select
+          aria-label="Time zone"
           value={zone ?? ""}
           onChange={(e) => choose(e.target.value)}
           className="h-8 max-w-40 rounded-md border border-input bg-background px-2 text-sm"

@@ -47,7 +47,13 @@ export function DeadlinePicker({
   const value = inZone(stored, zone)
   function onChange(next: DeadlineValue) {
     const timed = Boolean(next.deadlineTime || next.startTime)
-    save({ ...next, deadlineTz: timed ? zone : null })
+    save({
+      deadline: next.deadline,
+      deadlineTime: next.deadlineTime,
+      startDate: next.startDate,
+      startTime: next.startTime,
+      deadlineTz: timed ? zone : null,
+    })
   }
   // Local, so a box ticked before anything is filled in stays ticked.
   const [isRange, setIsRange] = useState(value.startDate !== null)
