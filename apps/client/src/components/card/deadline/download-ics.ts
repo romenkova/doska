@@ -3,6 +3,7 @@ import { db, getCardDeckId } from "@doska/core"
 import { revealInDownloads, saveBlob } from "@/lib/download"
 import { isDesktop } from "@/lib/platform"
 import { routes } from "@/lib/routes"
+import { deepLink } from "@/lib/deep-links"
 import { cardToIcs } from "./ics"
 
 export async function downloadIcs(
@@ -11,11 +12,7 @@ export async function downloadIcs(
 ): Promise<void> {
   const deckId = await getCardDeckId(card.id)
   const board = deckId ? await db.getDashboard(deckId) : undefined
-  // The desktop origin is tauri://, which no calendar can open.
-  const url =
-    deckId && !isDesktop()
-      ? `${window.location.origin}${routes.deck.to(deckId)}${routes.card.to(card.id)}`
-      : undefined
+  const url = cardLink(card.id, deckId)
   const ics = cardToIcs(card, schedule, { boardName: board?.title, url })
   const name = `${card.title || "Untitled card"}.ics`
 
@@ -24,4 +21,11 @@ export async function downloadIcs(
     return
   }
   saveBlob(new Blob([ics], { type: "text/calendar" }), name)
+}
+
+function cardLink(cardId: string, deckId: string | null): string | undefined {
+  // The desktop origin is tauri://, which nothing outside the app can open.
+  if (isDesktop()) return deepLink("card", cardId)
+  if (!deckId) return undefined
+  return `${window.location.origin}${routes.deck.to(deckId)}${routes.card.to(cardId)}`
 }

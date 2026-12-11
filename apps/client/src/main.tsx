@@ -31,6 +31,7 @@ import { WindowDragRegion } from "@/components/window-drag-region"
 import { WindowControlsFlag } from "@/components/window-controls-flag"
 import { WindowSyncListener } from "@/components/card-window/window-sync-listener"
 import { LocalMcpListener } from "@/components/local-mcp/local-mcp-listener"
+import { DeepLinkListener } from "@/components/deep-link/deep-link-listener"
 import { DevMenu } from "@/components/dev-menu/dev-menu"
 import "./index.css"
 
@@ -110,6 +111,7 @@ if (isPublicLink) {
                 <WindowControlsFlag />
                 <WindowSyncListener />
                 <LocalMcpListener />
+                <DeepLinkListener />
                 {import.meta.env.DEV && <DevMenu />}
               </LoginPromptProvider>
             </AuthGate>
