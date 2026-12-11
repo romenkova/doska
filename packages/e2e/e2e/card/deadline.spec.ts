@@ -26,7 +26,7 @@ test.describe("card deadline", () => {
     await createBoard(page)
     await addCard(page, "To Do")
 
-    await setDeadline(page, "Untitled card", "In a week")
+    await setDeadline(page, "Untitled card", "In 7d")
 
     await expect(card(page, "Untitled card").getByText(UPCOMING)).toBeVisible()
   })
@@ -43,7 +43,7 @@ test.describe("card deadline", () => {
     await expect(overdueChip).toBeVisible()
     await expect(overdueChip).toHaveClass(/text-destructive/)
 
-    await setDeadline(page, "Connect MCP", "In a week")
+    await setDeadline(page, "Connect MCP", "In 7d")
     const upcomingChip = cardTitled(page, "Connect MCP")
       .getByText(UPCOMING)
       .locator("..")
@@ -54,7 +54,7 @@ test.describe("card deadline", () => {
     await createBoard(page)
     await addCard(page, "To Do")
 
-    await setDeadline(page, "Untitled card", "In a week")
+    await setDeadline(page, "Untitled card", "In 7d")
     await expect(card(page, "Untitled card").getByText(UPCOMING)).toBeVisible()
 
     await page.reload()

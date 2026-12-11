@@ -7,7 +7,7 @@ test.describe("digest", () => {
   test("a card due in a week shows under Upcoming", async ({ page }) => {
     await createBoard(page)
     await addCard(page, "To Do")
-    await setDeadline(page, "Untitled card", "In a week")
+    await setDeadline(page, "Untitled card", "In 7d")
 
     await page.goto("/digest")
     await expect(digestRow(page, "Untitled card")).toBeVisible()
@@ -44,7 +44,7 @@ test.describe("digest", () => {
   }) => {
     await createBoard(page)
     await addCard(page, "To Do")
-    await setDeadline(page, "Untitled card", "Tomorrow")
+    await setDeadline(page, "Untitled card", "In 1d")
     await page.reload()
 
     await page.goto("/digest")

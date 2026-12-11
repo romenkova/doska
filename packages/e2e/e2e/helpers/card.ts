@@ -261,7 +261,7 @@ export async function addCardTags(
   await expect(menu(page, "Card actions")).toBeHidden()
 }
 
-export type DeadlinePreset = "No deadline" | "Today" | "Tomorrow" | "In a week"
+export type DeadlinePreset = "Clear" | "Today" | "In 1d" | "In 7d"
 
 export async function setDeadline(
   page: Page,
@@ -273,8 +273,10 @@ export async function setDeadline(
     .getByRole("menuitem", { name: "Deadline", exact: true })
     .click()
   await menu(page, "Deadline")
-    .getByRole("menuitem", { name: preset, exact: true })
+    .getByRole("button", { name: preset, exact: true })
     .click()
+  // Picking keeps the menu open for the time fields, so close it by hand.
+  await page.keyboard.press("Escape")
   await expect(menu(page, "Card actions")).toBeHidden()
 }
 
