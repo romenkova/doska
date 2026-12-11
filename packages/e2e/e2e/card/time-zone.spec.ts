@@ -22,9 +22,13 @@ const TOKYO = "Asia/Tokyo"
 async function showTimesIn(page: Page, zone: string | null): Promise<void> {
   await page.getByRole("button", { name: "Settings" }).click()
   const dialog = page.getByRole("dialog")
-  await dialog
-    .getByRole("combobox", { name: "Time zone" })
-    .selectOption(zone ?? { index: 0 })
+  await dialog.getByRole("combobox", { name: "Time zone" }).click()
+  await page
+    .getByRole("combobox", { name: "Search time zones" })
+    .fill(zone ? zone.split("/")[1] : "Device")
+  await page
+    .getByRole("option", { name: zone ? `${zone} (` : "Device:" })
+    .click()
   await page.keyboard.press("Escape")
   await expect(dialog).toBeHidden()
 }

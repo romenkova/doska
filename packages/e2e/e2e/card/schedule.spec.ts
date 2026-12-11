@@ -45,30 +45,56 @@ test.describe("card schedule", () => {
     await expect(chip).toHaveText(`${chipDate(DUE, ZONE)} 17:00`)
   })
 
-  test("a start date makes a range", async ({ page }) => {
-    const start = isoIn(1, ZONE)
-    await createBoard(page)
-    await addCard(page, "To Do", "Trip")
-    const picker = await openDeadlinePicker(page, "Trip")
-    await picker.getByRole("button", { name: "In 7d", exact: true }).click()
-    await picker.getByText("Start date", { exact: true }).click()
-    await pickDay(page, start)
+  for (const [name, days] of [
+    ["a start date makes a range", 1],
+    ["a range already started still shows its start", 0],
+  ] as const) {
+    test(name, async ({ page }) => {
+      const start = isoIn(days, ZONE)
+      await createBoard(page)
+      await addCard(page, "To Do", "Trip")
+      const picker = await openDeadlinePicker(page, "Trip")
+      await picker.getByRole("button", { name: "In 7d", exact: true }).click()
+      await picker.getByText("Start date", { exact: true }).click()
+      await pickDay(page, start)
+      await closeDeadlinePicker(page)
+
+      // The chip drops the start's year when it matches the due day's.
+      const startLabel =
+        start.slice(0, 4) === DUE.slice(0, 4)
+          ? chipDate(start, ZONE).slice(0, 5)
+          : chipDate(start, ZONE)
+      const chip = deadlineChip(page, "Trip")
+      await expect(chip).toHaveText(`${startLabel} - ${chipDate(DUE, ZONE)}`)
+      await expect(chip).toHaveAttribute(
+        "title",
+        `${longDate(start)} - ${longDate(DUE)}`
+      )
+
+      await page.reload()
+      await expect(chip).toHaveText(`${startLabel} - ${chipDate(DUE, ZONE)}`)
+    })
+  }
+
+  test("times are typed 24-hour, a digit at a time", async ({ page }) => {
+    const picker = await timedCard(page, "Ship")
+    const start = picker.getByLabel("Start time")
+    await start.press("ControlOrMeta+a")
+    await start.pressSequentially("09x30")
+    await expect(start).toHaveValue("09:30")
+    const due = picker.getByLabel("Due time")
+    await due.press("ControlOrMeta+a")
+    await due.pressSequentially("29:99")
+    await expect(due).toHaveValue("2")
+    await due.press("ControlOrMeta+a")
+    await due.pressSequentially("21:45")
+    await expect(due).toHaveValue("21:45")
     await closeDeadlinePicker(page)
 
-    // The chip drops the start's year when it matches the due day's.
-    const startLabel =
-      start.slice(0, 4) === DUE.slice(0, 4)
-        ? chipDate(start, ZONE).slice(0, 5)
-        : chipDate(start, ZONE)
-    const chip = deadlineChip(page, "Trip")
-    await expect(chip).toHaveText(`${startLabel} - ${chipDate(DUE, ZONE)}`)
-    await expect(chip).toHaveAttribute(
+    await expect(deadlineChip(page, "Ship")).toHaveAttribute(
       "title",
-      `${longDate(start)} - ${longDate(DUE)}`
+      `${longDate(DUE)} 09:30 - ${longDate(DUE)} 21:45`
     )
-
-    await page.reload()
-    await expect(chip).toHaveText(`${startLabel} - ${chipDate(DUE, ZONE)}`)
   })
 
   test("a start time after the due time is dropped", async ({ page }) => {

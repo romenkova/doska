@@ -6,17 +6,14 @@ import { addDays, inZone, todayIso } from "@doska/utils"
 import { Calendar } from "./calendar"
 import { Checkbox } from "./checkbox"
 import { NO_DEADLINE, type DeadlineValue } from "./deadline-value"
-import { Input } from "./input"
 import { cn } from "./lib/cn"
 import { useTimeZone } from "./lib/use-time-zone"
+import { TimeInput } from "./time-input"
 
 const ISO = "yyyy-MM-dd"
 
 const PRESET =
   "rounded-md px-2 py-1 outline-none hover:bg-muted focus-visible:bg-muted"
-
-const TIME_INPUT =
-  "appearance-none tabular-nums [&::-webkit-calendar-picker-indicator]:hidden"
 
 function isoToDate(value: string | null) {
   if (!value) return undefined
@@ -177,20 +174,17 @@ export function DeadlinePicker({
           Time
         </label>
       </div>
+      {/* Inputs have a wide intrinsic size; don't let them widen the popup past the calendar. */}
       {isTimed && value.deadline && (
-        <div className="flex gap-2 border-t p-2 text-sm">
+        <div className="grid grid-cols-2 gap-2 border-t p-2 text-sm contain-inline-size">
           {timeFields.map((field) => (
-            <label key={field.key} className="flex flex-1 flex-col gap-1">
+            <label key={field.key} className="flex flex-col gap-1">
               <span className="px-1 text-xs text-muted-foreground">
                 {field.label}
               </span>
-              <Input
-                type="time"
-                value={value[field.key] ?? ""}
-                onChange={(e) =>
-                  onChange({ ...value, [field.key]: e.target.value || null })
-                }
-                className={TIME_INPUT}
+              <TimeInput
+                value={value[field.key]}
+                onChange={(time) => onChange({ ...value, [field.key]: time })}
               />
             </label>
           ))}

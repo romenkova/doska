@@ -6,7 +6,6 @@ import {
   formatDeadlineShort,
   formatSchedule,
   inZone,
-  todayIso,
   type DeadlineStatus,
 } from "@doska/utils"
 import { cn } from "./lib/cn"
@@ -57,8 +56,7 @@ export function DeadlineChip({ value, className, done }: IProps) {
 
 function deadlineLabelOf(value: DeadlineValue, status: DeadlineStatus): string {
   const deadline = value.deadline!
-  // Once started, only the due side matters.
-  if (value.startDate && value.startDate > todayIso()) {
+  if (value.startDate) {
     const sameYear = value.startDate.slice(0, 4) === deadline.slice(0, 4)
     const start = sameYear
       ? formatDeadlineShort(value.startDate).slice(0, 5)
