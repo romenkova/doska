@@ -21,6 +21,7 @@ export function DeadlineSub({
       <MenuContent align="start" sideOffset={2}>
         <Suspense fallback={null}>
           <DeadlineCalendar
+            card={card}
             value={card.deadline}
             onSelect={(deadline) => onPatch({ deadline })}
           />

@@ -45,6 +45,7 @@ export function CardMeta({
       {total > 0 && <TaskIndicator done={done} total={total} />}
       {(showEmpty || !!card.deadline) && (
         <CardDeadline
+          card={card}
           done={isArchived || (column?.done ?? false)}
           value={card.deadline}
           onChange={onChangeDeadline}

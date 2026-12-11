@@ -14,6 +14,7 @@ interface DeadlineInputProps {
   value: DeadlineValue
   /** Gets the edited value as is; keeping it consistent is the caller's job. */
   onChange: (value: DeadlineValue) => void
+  onAddToCalendar?: () => void
   /** The clickable element: opens a popover on desktop, a bottom sheet on mobile. */
   children: React.ReactNode
   className?: string
@@ -26,6 +27,7 @@ interface DeadlineInputProps {
 function DeadlineInput({
   value,
   onChange,
+  onAddToCalendar,
   children,
   className,
 }: DeadlineInputProps) {
@@ -42,7 +44,11 @@ function DeadlineInput({
           <SheetTitle className="sr-only">Deadline</SheetTitle>
           {open && (
             <React.Suspense fallback={null}>
-              <DeadlinePicker value={value} onChange={onChange} />
+              <DeadlinePicker
+                value={value}
+                onChange={onChange}
+                onAddToCalendar={onAddToCalendar}
+              />
             </React.Suspense>
           )}
         </SheetContent>
@@ -57,7 +63,11 @@ function DeadlineInput({
       </PopoverTrigger>
       {open && (
         <React.Suspense fallback={null}>
-          <DeadlineInputPanel value={value} onChange={onChange} />
+          <DeadlineInputPanel
+            value={value}
+            onChange={onChange}
+            onAddToCalendar={onAddToCalendar}
+          />
         </React.Suspense>
       )}
     </Popover>
