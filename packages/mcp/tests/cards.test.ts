@@ -1,5 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
-import type { Card, Change, Column, Member } from "@doska/contract"
+import {
+  NO_SCHEDULE,
+  type Card,
+  type Change,
+  type Column,
+  type Member,
+} from "@doska/contract"
 import { describe, expect, it } from "vitest"
 import { createBoard } from "../src/board"
 import type { BoardStore } from "../src/store"
@@ -29,7 +35,7 @@ const card: Card = {
   position: "a0",
   columnId: "col-1",
   number: 1,
-  deadline: null,
+  ...NO_SCHEDULE,
   priority: "",
   tags: [],
   users: [],
@@ -51,6 +57,10 @@ const member: Member = {
 
 class MemoryStore implements BoardStore {
   pushed: Change[] = []
+  readonly start: Card
+  constructor(start: Card) {
+    this.start = start
+  }
   now = () => now
   readDashboards = () => Promise.resolve([])
   readSidebar = () =>
@@ -63,7 +73,7 @@ class MemoryStore implements BoardStore {
   readBoard = () =>
     Promise.resolve<Change[]>([
       { store: "columns", record: column },
-      { store: "cards", record: card },
+      { store: "cards", record: this.start },
       ...this.pushed,
     ])
   pushDashboards = () => Promise.resolve()
@@ -77,8 +87,8 @@ class MemoryStore implements BoardStore {
 type Handler = (args: Record<string, unknown>) => Promise<unknown>
 
 /** The card tools registered on a stand-in server, callable by name. */
-function cardTools() {
-  const store = new MemoryStore()
+function cardTools(start: Card = card) {
+  const store = new MemoryStore(start)
   const handlers = new Map<string, Handler>()
   const server = {
     registerTool: (name: string, _config: unknown, handler: Handler) =>
@@ -95,6 +105,92 @@ function cardTools() {
   }
   return { call, pushedCard, store }
 }
+
+describe("update_card schedule", () => {
+  const timed = {
+    deadline: "2026-09-18",
+    deadlineTime: "17:00",
+    startDate: "2026-09-15",
+    startTime: "09:00",
+    timeZone: "Europe/Berlin",
+  }
+
+  it("stores a span with times in one group", async () => {
+    const { call, pushedCard } = cardTools()
+    await call("update_card", timed)
+
+    const { record } = pushedCard()
+    expect(record).toMatchObject({
+      deadline: "2026-09-18",
+      deadlineTime: "17:00",
+      startDate: "2026-09-15",
+      startTime: "09:00",
+      deadlineTz: "Europe/Berlin",
+    })
+    expect(record.stamps.deadline).toBe(now)
+    expect(record.stamps.title).toBe(synced)
+  })
+
+  it("keeps the date when only a time is set", async () => {
+    const { call, pushedCard } = cardTools({ ...card, deadline: "2026-09-18" })
+    await call("update_card", { deadlineTime: "08:00", timeZone: "Asia/Tokyo" })
+
+    expect(pushedCard().record).toMatchObject({
+      deadline: "2026-09-18",
+      deadlineTime: "08:00",
+      deadlineTz: "Asia/Tokyo",
+    })
+  })
+
+  it("clears start and times when only the date is set", async () => {
+    const { call, pushedCard } = cardTools({
+      ...card,
+      deadline: "2026-09-18",
+      deadlineTime: "17:00",
+      startDate: "2026-09-15",
+      startTime: "09:00",
+      deadlineTz: "Europe/Berlin",
+    })
+    await call("update_card", { deadline: "2026-09-20" })
+
+    expect(pushedCard().record).toMatchObject({
+      ...NO_SCHEDULE,
+      deadline: "2026-09-20",
+    })
+  })
+
+  it("rejects a time without a zone", async () => {
+    const { call, store } = cardTools()
+    await expect(
+      call("update_card", { deadline: "2026-09-18", deadlineTime: "17:00" })
+    ).rejects.toThrow(/timeZone/)
+    expect(store.pushed).toEqual([])
+  })
+
+  it("rejects a start after the deadline", async () => {
+    const { call } = cardTools()
+    await expect(
+      call("update_card", { deadline: "2026-09-18", startDate: "2026-09-20" })
+    ).rejects.toThrow(/startDate/)
+  })
+
+  it("rejects an unknown zone", async () => {
+    const { call } = cardTools()
+    await expect(
+      call("update_card", { ...timed, timeZone: "Mars/Olympus" })
+    ).rejects.toThrow(/timeZone/)
+  })
+
+  it("ignores a zone with no time", async () => {
+    const { call, pushedCard } = cardTools()
+    await call("update_card", {
+      deadline: "2026-09-18",
+      timeZone: "Europe/Berlin",
+    })
+
+    expect(pushedCard().record.deadlineTz).toBeNull()
+  })
+})
 
 describe("update_card", () => {
   it("stamps only the field it changed", async () => {

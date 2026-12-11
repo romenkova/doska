@@ -1,3 +1,4 @@
+import { NO_SCHEDULE } from "@doska/contract"
 import { describe, expect, it } from "vitest"
 import { searchCards } from "../src/search"
 import type { Card, Column } from "../src/types"
@@ -24,7 +25,7 @@ function card(fields: Partial<Card> & { id: string }): Card {
     position: "a",
     columnId: "todo",
     number: 1,
-    deadline: null,
+    ...NO_SCHEDULE,
     priority: "",
     tags: [],
     users: [],

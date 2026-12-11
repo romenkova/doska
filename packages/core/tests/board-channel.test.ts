@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest"
-import type { Change } from "@doska/contract"
+import { NO_SCHEDULE, type Change } from "@doska/contract"
 import { DirtyStore } from "@doska/sync"
 import type { KeyRange } from "@doska/ports"
 import type { Card, Column, Dashboard } from "../src/types"
@@ -83,7 +83,7 @@ const cardAt = (at: number, fields: Partial<Card> = {}): Card => ({
   position: "a0",
   columnId: "col",
   number: 7,
-  deadline: null,
+  ...NO_SCHEDULE,
   priority: "",
   tags: [],
   users: [],

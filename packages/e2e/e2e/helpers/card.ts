@@ -4,7 +4,7 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test"
-import type { Change } from "@doska/contract"
+import { NO_SCHEDULE, type Change } from "@doska/contract"
 import { newerThan, sync, waitForChange } from "./rpc"
 import { column } from "./column"
 import { menu } from "./menu"
@@ -333,7 +333,7 @@ export async function remoteAddCard(
           position: "a5",
           columnId: col.record.id,
           number: null,
-          deadline: null,
+          ...NO_SCHEDULE,
           priority: "",
           tags: [],
           users: [],

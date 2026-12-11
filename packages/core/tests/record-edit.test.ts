@@ -1,3 +1,4 @@
+import { NO_SCHEDULE } from "@doska/contract"
 import { beforeEach, describe, expect, it } from "vitest"
 import { COLUMNS, HISTORY } from "../src/api/constants"
 import { recordEdit } from "../src/api/history/record-edit"
@@ -82,6 +83,19 @@ describe("recordEdit", () => {
 
     const fields = historyRows().map((entry) => entry.data.field)
     expect(fields).toEqual(["priority", "deadline"])
+  })
+
+  it("records a start-only change as a deadline edit", async () => {
+    const dated = { ...before, ...NO_SCHEDULE, deadline: "2026-10-09" }
+    const ranged = { ...dated, startDate: "2026-10-05" }
+    await recordEdit(ranged, { startDate: "2026-10-05" }, dated)
+
+    const [entry] = historyRows()
+    expect(entry.data).toMatchObject({
+      field: "deadline",
+      from: { ...NO_SCHEDULE, deadline: "2026-10-09" },
+      to: { ...NO_SCHEDULE, deadline: "2026-10-09", startDate: "2026-10-05" },
+    })
   })
 
   it("keeps the first value when the same field changes again", async () => {
