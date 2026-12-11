@@ -23,7 +23,7 @@ export function MoveToBoardSub({ cardId }: { cardId: string }) {
 
   const needle = query.trim().toLowerCase()
   const shown = boards.filter((board) =>
-    board.title.toLowerCase().includes(needle)
+    (board.title ?? "").toLowerCase().includes(needle)
   )
 
   function moveTo(boardId: string) {
