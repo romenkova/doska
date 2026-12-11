@@ -20,22 +20,35 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   )
 }
 
+const SIDES = {
+  left: cn(
+    "inset-y-0 left-0 h-full w-3/4 border-r sm:max-w-sm",
+    "data-starting-style:-translate-x-10 data-ending-style:-translate-x-10"
+  ),
+  bottom: cn(
+    "inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-xl border-t",
+    "pb-[env(safe-area-inset-bottom)]",
+    "data-starting-style:translate-y-10 data-ending-style:translate-y-10"
+  ),
+}
+
 function SheetContent({
   className,
   children,
+  side = "left",
   ...props
-}: SheetPrimitive.Popup.Props) {
+}: SheetPrimitive.Popup.Props & { side?: keyof typeof SIDES }) {
   return (
     <SheetPrimitive.Portal>
       <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-full w-3/4 flex-col gap-4 sm:max-w-sm",
-          "border-r bg-popover text-sm text-popover-foreground shadow-e3",
+          "fixed z-50 flex flex-col gap-4",
+          "bg-popover text-sm text-popover-foreground shadow-e3",
           "transition duration-200 ease-in-out",
-          "data-starting-style:-translate-x-10 data-starting-style:opacity-0",
-          "data-ending-style:-translate-x-10 data-ending-style:opacity-0",
+          "data-starting-style:opacity-0 data-ending-style:opacity-0",
+          SIDES[side],
           className
         )}
         {...props}
@@ -44,6 +57,10 @@ function SheetContent({
       </SheetPrimitive.Popup>
     </SheetPrimitive.Portal>
   )
+}
+
+function SheetTrigger({ ...props }: SheetPrimitive.Trigger.Props) {
+  return <SheetPrimitive.Trigger data-slot="sheet-trigger" {...props} />
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -82,4 +99,11 @@ function SheetDescription({
   )
 }
 
-export { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription }
+export {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetTrigger,
+}

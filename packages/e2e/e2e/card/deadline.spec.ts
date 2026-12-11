@@ -4,6 +4,8 @@ import {
   card,
   cardTitled,
   createBoard,
+  menu,
+  openCardMenu,
   setDeadline,
 } from "../helpers"
 
@@ -26,7 +28,7 @@ test.describe("card deadline", () => {
     await createBoard(page)
     await addCard(page, "To Do")
 
-    await setDeadline(page, "Untitled card", "In a week")
+    await setDeadline(page, "Untitled card", "In 7d")
 
     await expect(card(page, "Untitled card").getByText(UPCOMING)).toBeVisible()
   })
@@ -43,7 +45,7 @@ test.describe("card deadline", () => {
     await expect(overdueChip).toBeVisible()
     await expect(overdueChip).toHaveClass(/text-destructive/)
 
-    await setDeadline(page, "Connect MCP", "In a week")
+    await setDeadline(page, "Connect MCP", "In 7d")
     const upcomingChip = cardTitled(page, "Connect MCP")
       .getByText(UPCOMING)
       .locator("..")
@@ -54,10 +56,35 @@ test.describe("card deadline", () => {
     await createBoard(page)
     await addCard(page, "To Do")
 
-    await setDeadline(page, "Untitled card", "In a week")
+    await setDeadline(page, "Untitled card", "In 7d")
     await expect(card(page, "Untitled card").getByText(UPCOMING)).toBeVisible()
 
     await page.reload()
     await expect(card(page, "Untitled card").getByText(UPCOMING)).toBeVisible()
+  })
+
+  test("Add to calendar shows only with a deadline and downloads an .ics", async ({
+    page,
+  }) => {
+    await createBoard(page)
+    await addCard(page, "To Do")
+
+    await openCardMenu(page, "Untitled card")
+    await menu(page, "Card actions")
+      .getByRole("menuitem", { name: "Deadline", exact: true })
+      .click()
+    const picker = menu(page, "Deadline")
+    const addToCalendar = picker.getByRole("button", {
+      name: "Add to calendar",
+    })
+    await expect(
+      picker.getByRole("button", { name: "Today", exact: true })
+    ).toBeVisible()
+    await expect(addToCalendar).toBeHidden()
+
+    await picker.getByRole("button", { name: "In 7d", exact: true }).click()
+    const download = page.waitForEvent("download")
+    await addToCalendar.click()
+    expect((await download).suggestedFilename()).toBe("Untitled card.ics")
   })
 })

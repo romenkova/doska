@@ -4,7 +4,7 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test"
-import type { Change } from "@doska/contract"
+import { NO_SCHEDULE, type Change } from "@doska/contract"
 import { newerThan, sync, waitForChange } from "./rpc"
 import { column } from "./column"
 import { menu } from "./menu"
@@ -261,7 +261,7 @@ export async function addCardTags(
   await expect(menu(page, "Card actions")).toBeHidden()
 }
 
-export type DeadlinePreset = "No deadline" | "Today" | "Tomorrow" | "In a week"
+export type DeadlinePreset = "Clear" | "Today" | "In 1d" | "In 7d"
 
 export async function setDeadline(
   page: Page,
@@ -273,8 +273,16 @@ export async function setDeadline(
     .getByRole("menuitem", { name: "Deadline", exact: true })
     .click()
   await menu(page, "Deadline")
-    .getByRole("menuitem", { name: preset, exact: true })
+    .getByRole("button", { name: preset, exact: true })
     .click()
+  await closeDeadlinePicker(page)
+}
+
+/** Picking keeps the menu open for the time fields: Escape out of both levels. */
+export async function closeDeadlinePicker(page: Page): Promise<void> {
+  await page.keyboard.press("Escape")
+  await expect(menu(page, "Deadline")).toBeHidden()
+  await page.keyboard.press("Escape")
   await expect(menu(page, "Card actions")).toBeHidden()
 }
 
@@ -331,7 +339,7 @@ export async function remoteAddCard(
           position: "a5",
           columnId: col.record.id,
           number: null,
-          deadline: null,
+          ...NO_SCHEDULE,
           priority: "",
           tags: [],
           users: [],

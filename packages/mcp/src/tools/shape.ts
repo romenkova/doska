@@ -16,6 +16,10 @@ export function shapeCard(card: Card) {
     title: card.title,
     body: card.body,
     deadline: card.deadline,
+    deadlineTime: card.deadlineTime,
+    startDate: card.startDate,
+    startTime: card.startTime,
+    timeZone: card.deadlineTz,
     // Stored as "" for none, but reported as null to match what the tools take.
     priority: card.priority || null,
     tags: card.tags,

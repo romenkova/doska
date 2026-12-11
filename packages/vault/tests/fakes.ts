@@ -1,4 +1,4 @@
-import type { Card, Column } from "@doska/contract"
+import { NO_SCHEDULE, type Card, type Column } from "@doska/contract"
 import type { VaultFs } from "../src/column-folder"
 import type { VaultBoard, VaultFiles } from "../src/vault"
 
@@ -110,7 +110,7 @@ export function makeCard(fields: Partial<Card> & { columnId: string }): Card {
     body: "",
     position: "a0",
     number: null,
-    deadline: null,
+    ...NO_SCHEDULE,
     priority: "",
     tags: [],
     users: [],

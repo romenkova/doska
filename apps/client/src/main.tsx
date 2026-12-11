@@ -15,6 +15,7 @@ import { initErrorReporting } from "@/lib/error-reporting"
 import { initExternalLinks } from "@/lib/external-links"
 import { initFullscreen } from "@/lib/fullscreen"
 import { initZoom } from "@/lib/zoom"
+import { initTimeZone } from "@/lib/time-zone"
 import { requestPersistentStorage } from "@/lib/persist"
 import { routes } from "@/lib/routes"
 import { Router } from "./router.tsx"
@@ -31,6 +32,7 @@ import { WindowDragRegion } from "@/components/window-drag-region"
 import { WindowControlsFlag } from "@/components/window-controls-flag"
 import { WindowSyncListener } from "@/components/card-window/window-sync-listener"
 import { LocalMcpListener } from "@/components/local-mcp/local-mcp-listener"
+import { DeepLinkListener } from "@/components/deep-link/deep-link-listener"
 import { DevMenu } from "@/components/dev-menu/dev-menu"
 import "./index.css"
 
@@ -43,6 +45,8 @@ trackAppHeight()
 if (isLinuxDesktop()) document.documentElement.classList.add("no-blur")
 
 initErrorReporting()
+
+initTimeZone()
 
 persistOnboardingSkip()
 
@@ -110,6 +114,7 @@ if (isPublicLink) {
                 <WindowControlsFlag />
                 <WindowSyncListener />
                 <LocalMcpListener />
+                <DeepLinkListener />
                 {import.meta.env.DEV && <DevMenu />}
               </LoginPromptProvider>
             </AuthGate>

@@ -87,18 +87,18 @@ function renderInline(node: MdNode, ctx: Ctx, key: string): ReactNode {
     case "html":
       return adapter.html(node.value ?? "", key)
 
-    case "link":
-      return adapter.link(
-        linkUrl(node.url ?? ""),
-        renderInlines(node.children, ctx),
-        key
-      )
+    case "link": {
+      const url = linkUrl(node.url ?? "")
+      if (!url) return adapter.text(flatten(node))
+      return adapter.link(url, renderInlines(node.children, ctx), key)
+    }
 
     case "linkReference": {
       const definition = ctx.definitions.get(node.identifier ?? "")
-      const children = renderInlines(node.children, ctx)
       if (!definition) return adapter.text(`[${flatten(node)}]`)
-      return adapter.link(linkUrl(definition.url), children, key)
+      const url = linkUrl(definition.url)
+      if (!url) return adapter.text(flatten(node))
+      return adapter.link(url, renderInlines(node.children, ctx), key)
     }
 
     case "image":

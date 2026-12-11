@@ -1,30 +1,28 @@
-import { Calendar } from "@doska/ui-kit"
+import type { Schedule } from "@doska/contract"
+import { DeadlinePicker } from "@doska/ui-kit"
+import { downloadIcs } from "../deadline/download-ics"
+import type { ScheduledCard } from "../deadline/schedule"
 
 export default function DeadlineCalendar({
-  value,
+  card,
   onSelect,
 }: {
-  value: string | null
-  onSelect: (value: string | null) => void
+  card: ScheduledCard
+  onSelect: (schedule: Schedule) => void
 }) {
   return (
-    <Calendar
-      mode="single"
-      selected={isoToDate(value)}
-      onSelect={(date) => onSelect(date ? dateToIso(date) : null)}
-      className="bg-transparent"
-    />
+    // The menu's typeahead would otherwise eat keys typed into the time fields.
+    <div
+      onKeyDown={(e) => {
+        if (e.key !== "Escape") e.stopPropagation()
+      }}
+      className="bg-background"
+    >
+      <DeadlinePicker
+        value={card}
+        onChange={onSelect}
+        onAddToCalendar={() => void downloadIcs(card)}
+      />
+    </div>
   )
-}
-
-function isoToDate(value: string | null) {
-  if (!value) return undefined
-  const [year, month, day] = value.split("-").map(Number)
-  return new Date(year, month - 1, day)
-}
-
-function dateToIso(date: Date) {
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  const day = String(date.getDate()).padStart(2, "0")
-  return `${date.getFullYear()}-${month}-${day}`
 }

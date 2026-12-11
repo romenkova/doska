@@ -1,4 +1,5 @@
 import {
+  NO_SCHEDULE,
   CARD_GROUPS,
   COLUMN_GROUPS,
   type Card,
@@ -36,7 +37,7 @@ function card(patch: Partial<Card> = {}): Card {
     position: "a",
     columnId: "c1",
     number: null,
-    deadline: null,
+    ...NO_SCHEDULE,
     priority: "",
     tags: [],
     users: [],

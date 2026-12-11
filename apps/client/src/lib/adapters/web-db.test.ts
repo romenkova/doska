@@ -12,7 +12,7 @@ describe("web-db", () => {
       dashboards: Object.keys(DashboardSchema.shape),
     }).toMatchInlineSnapshot(`
       {
-        "VERSION": 17,
+        "VERSION": 18,
         "cards": [
           "id",
           "title",
@@ -21,6 +21,10 @@ describe("web-db", () => {
           "columnId",
           "number",
           "deadline",
+          "deadlineTime",
+          "startDate",
+          "startTime",
+          "deadlineTz",
           "priority",
           "tags",
           "users",

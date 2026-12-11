@@ -74,6 +74,11 @@ export const CardSchema = z.object({
   number: z.number().nullable().default(null),
   /** Optional deadline as an ISO date string (`YYYY-MM-DD`); `null` when unset. */
   deadline: z.string().nullable().default(null),
+  /** Rest of the schedule, see `Schedule`. Kept valid by `normalizeSchedule`. */
+  deadlineTime: z.string().nullable().default(null),
+  startDate: z.string().nullable().default(null),
+  startTime: z.string().nullable().default(null),
+  deadlineTz: z.string().nullable().default(null),
   /** Importance: `high` / `medium` / `low`, empty for none. See `PRIORITIES`. */
   priority: z.string().default(""),
   /** `#tags`*/
@@ -108,7 +113,12 @@ export const CARD_FIELD_GROUP: Record<
   body: "body",
   columnId: "place",
   position: "place",
+  // One group, not a new one: old clients reject unknown stamp keys.
   deadline: "deadline",
+  deadlineTime: "deadline",
+  startDate: "deadline",
+  startTime: "deadline",
+  deadlineTz: "deadline",
   priority: "priority",
   tags: "tags",
   users: "users",

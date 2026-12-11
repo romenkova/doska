@@ -8,6 +8,7 @@ mod updates;
 mod vault;
 
 use tauri::{Manager, RunEvent, WindowEvent};
+use tauri_plugin_deep_link::DeepLinkExt;
 
 fn show_main(app: &tauri::AppHandle) {
     if let Some(main) = app.get_webview_window("main") {
@@ -28,6 +29,7 @@ pub fn run() {
     }));
 
     builder
+        .plugin(tauri_plugin_deep_link::init())
         .invoke_handler(tauri::generate_handler![
             vault::ignore_vault,
             quick_note::hide_quick_note,
@@ -69,6 +71,15 @@ pub fn run() {
                     .plugin(tauri_plugin_updater::Builder::new().build())?;
                 app.handle().plugin(tauri_plugin_process::init())?;
             }
+            // macOS and installed Windows builds register from the bundle;
+            // dev runs and Linux AppImages only know the scheme once asked.
+            // Not fatal: Linux needs xdg-mime, which minimal installs lack.
+            #[cfg(any(windows, target_os = "linux"))]
+            if let Err(e) = app.deep_link().register_all() {
+                eprintln!("doska:// links not registered: {e}");
+            }
+            let handle = app.handle().clone();
+            app.deep_link().on_open_url(move |_| show_main(&handle));
             quick_note::init(app.handle());
             shortcuts::init(app.handle())?;
             #[cfg(desktop)]

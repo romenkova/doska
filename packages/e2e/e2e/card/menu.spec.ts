@@ -91,6 +91,10 @@ test.describe("card actions menu", () => {
       .getByRole("button", { name: "Card actions" })
       .click()
     await page.getByRole("menuitem", { name: "Move to board" }).click()
+    await page.getByLabel("Search boards").fill("alp")
+    await expect(
+      page.getByRole("menuitem", { name: "Untitled board" })
+    ).toBeHidden()
     await page.getByRole("menuitem", { name: "Alpha" }).click()
 
     await expect.poll(() => columnCardTitles(page, "To Do")).toEqual([])
