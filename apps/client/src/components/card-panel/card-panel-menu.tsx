@@ -5,7 +5,6 @@ import {
   MenuItem,
   MenuSeparator,
   MenuTrigger,
-  type MenuActions,
 } from "@doska/ui-kit"
 import {
   History,
@@ -15,7 +14,7 @@ import {
   PictureInPicture2,
   Trash2,
 } from "lucide-react"
-import { useRef, useState } from "react"
+import { useState } from "react"
 import { fallbackCard, useCard, useUpdateCard } from "@doska/core"
 import { ArchiveItem } from "../card/menu/archive-item"
 import { CopyIdItem } from "../card/menu/copy-id-item"
@@ -50,14 +49,13 @@ export function CardPanelMenu({
   onDelete,
   onPopOut,
 }: IProps) {
-  const actionsRef = useRef<MenuActions>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
   const { data: card = fallbackCard } = useCard(cardId)
   const { mutate: updateCard } = useUpdateCard(cardId)
 
   return (
     <>
-      <Menu actionsRef={actionsRef}>
+      <Menu>
         <MenuTrigger
           render={
             <Button
@@ -93,11 +91,7 @@ export function CardPanelMenu({
           <PrioritySub card={card} onPatch={updateCard} />
           <TagsSub card={card} onPatch={updateCard} />
           <UsersSub card={card} onPatch={updateCard} />
-          <DeadlineSub
-            card={card}
-            onPatch={updateCard}
-            closeMenu={() => actionsRef.current?.close()}
-          />
+          <DeadlineSub card={card} onPatch={updateCard} />
           <CopyIdItem cardId={cardId} />
           <TemplateItem cardId={cardId} />
           <MenuItem onClick={() => setHistoryOpen(true)}>

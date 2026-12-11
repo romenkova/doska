@@ -17,7 +17,6 @@ interface IProps {
   cardId: string
   onEdit: () => void
   onShowHistory: () => void
-  closeMenu: () => void
   align?: "start" | "center" | "end"
 }
 
@@ -26,7 +25,6 @@ export function CardMenuItems({
   cardId,
   onEdit,
   onShowHistory,
-  closeMenu,
   align = "end",
 }: IProps) {
   const { data: card = fallbackCard } = useCard(cardId)
@@ -46,7 +44,7 @@ export function CardMenuItems({
       <PrioritySub card={card} onPatch={updateCard} />
       <TagsSub card={card} onPatch={updateCard} />
       <UsersSub card={card} onPatch={updateCard} />
-      <DeadlineSub card={card} onPatch={updateCard} closeMenu={closeMenu} />
+      <DeadlineSub card={card} onPatch={updateCard} />
       <CopyIdItem cardId={cardId} />
       <TemplateItem cardId={cardId} />
       <MenuItem onClick={onShowHistory}>

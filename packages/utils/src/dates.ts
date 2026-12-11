@@ -91,3 +91,8 @@ export function longDate(iso: string): string {
     timeZone: "UTC",
   })
 }
+
+/** The IANA zone this device runs in, e.g. `Europe/Berlin`. */
+export function localTimeZone(): string {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone
+}
