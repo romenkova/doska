@@ -39,6 +39,32 @@ test.describe("paste link", () => {
       .toBe("see [the docs](https://example.com/docs) today")
   })
 
+  test("a link to another app pasted over a selection wraps it", async ({
+    page,
+  }) => {
+    const notes = await openNotesWith(page, "see the docs today")
+    await copyText(page, "obsidian://open?vault=Notes&file=Inbox")
+
+    await selectTheDocs(notes)
+    await notes.press("ControlOrMeta+v")
+
+    await expect
+      .poll(() => fieldText(notes))
+      .toBe("see [the docs](obsidian://open?vault=Notes&file=Inbox) today")
+  })
+
+  test("a blocked URL over a selection is pasted as it is", async ({
+    page,
+  }) => {
+    const notes = await openNotesWith(page, "see the docs today")
+    await copyText(page, "smb://host/share")
+
+    await selectTheDocs(notes)
+    await notes.press("ControlOrMeta+v")
+
+    await expect.poll(() => fieldText(notes)).toBe("see smb://host/share today")
+  })
+
   test("non-URL text over a selection is pasted as it is", async ({ page }) => {
     const notes = await openNotesWith(page, "see the docs today")
     await copyText(page, "plain words")

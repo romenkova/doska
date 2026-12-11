@@ -1,8 +1,7 @@
 import { navigate } from "wouter/use-browser-location"
 import { getServerUrl } from "@doska/core"
+import { isBlockedLinkUrl } from "@doska/markdown"
 import { isDesktop } from "./platform"
-
-const EXTERNAL_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"]
 
 /**
  * A link is ours if it names our own sync server.
@@ -34,7 +33,7 @@ export function initExternalLinks(): void {
 
       const anchor = event.target.closest("a")
       if (!anchor || anchor.target !== "_blank") return
-      if (!EXTERNAL_PROTOCOLS.includes(anchor.protocol)) return
+      if (isBlockedLinkUrl(anchor.href)) return
 
       const url = new URL(anchor.href)
       event.preventDefault()

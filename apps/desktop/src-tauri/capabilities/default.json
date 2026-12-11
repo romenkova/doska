@@ -18,6 +18,24 @@
     "window-state:default",
     "process:default",
     "opener:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [{ "url": "*:*" }],
+      "deny": [
+        { "url": "javascript:*" },
+        { "url": "vbscript:*" },
+        { "url": "data:*" },
+        { "url": "file:*" },
+        { "url": "blob:*" },
+        { "url": "search-ms:*" },
+        { "url": "search:*" },
+        { "url": "smb:*" },
+        { "url": "afp:*" },
+        { "url": "hcp:*" },
+        { "url": "shell:*" },
+        { "url": "ms-*:*" }
+      ]
+    },
     "dialog:default",
     "clipboard-manager:allow-write-text",
     "fs:allow-write-file",

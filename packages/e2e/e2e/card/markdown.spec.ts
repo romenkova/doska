@@ -88,15 +88,50 @@ test.describe("card markdown rendering", () => {
     await expect(link).toHaveAttribute("href", "https://example.com/docs")
   })
 
+  test("a link to another app keeps its href", async ({ page }) => {
+    await createBoard(page)
+    await addCard(page, "To Do")
+    await retitleCard(page, "Untitled card", "App link")
+    await editCardBody(
+      page,
+      "App link",
+      "Open [my notes](obsidian://open?vault=Notes&file=Inbox) or <zotero://select/library/items>"
+    )
+
+    await card(page, "App link").click()
+    const panel = cardPanel(page)
+    await expect(panel.getByRole("link", { name: "my notes" })).toHaveAttribute(
+      "href",
+      "obsidian://open?vault=Notes&file=Inbox"
+    )
+    await expect(
+      panel.getByRole("link", { name: "zotero://select/library/items" })
+    ).toHaveAttribute("href", "zotero://select/library/items")
+  })
+
+  test("a link with a blocked scheme renders as plain text", async ({
+    page,
+  }) => {
+    await createBoard(page)
+    await addCard(page, "To Do")
+    await retitleCard(page, "Untitled card", "Blocked link")
+    await editCardBody(
+      page,
+      "Blocked link",
+      "[run](javascript:alert(1)) [share](smb://host/share) [word](ms-word:ofe|u|https://x/a.docx)"
+    )
+
+    await card(page, "Blocked link").click()
+    const panel = cardPanel(page)
+    await expect(panel.getByText("run")).toBeVisible()
+    await expect(panel.getByRole("link")).toHaveCount(0)
+  })
+
   test("a fenced code block renders inside pre/code", async ({ page }) => {
     await createBoard(page)
     await addCard(page, "To Do")
     await retitleCard(page, "Untitled card", "Code block")
-    await editCardBody(
-      page,
-      "Code block",
-      "```js\nconst answer = 42\n```"
-    )
+    await editCardBody(page, "Code block", "```js\nconst answer = 42\n```")
 
     await card(page, "Code block").click()
     await expect(
@@ -129,7 +164,9 @@ test.describe("card markdown rendering", () => {
     await card(page, "Table").click()
     const panel = cardPanel(page)
     await expect(panel.getByRole("table")).toBeVisible()
-    await expect(panel.getByRole("columnheader", { name: "Name" })).toBeVisible()
+    await expect(
+      panel.getByRole("columnheader", { name: "Name" })
+    ).toBeVisible()
     await expect(panel.getByRole("columnheader", { name: "Qty" })).toBeVisible()
     await expect(panel.getByRole("cell", { name: "Apples" })).toBeVisible()
     await expect(panel.getByRole("cell", { name: "5" })).toBeVisible()
@@ -137,13 +174,21 @@ test.describe("card markdown rendering", () => {
 
   test("an image renders with its alt text", async ({ page }) => {
     await page.route("https://example.com/pic.png", async (route) => {
-      await route.fulfill({ status: 200, contentType: "image/png", body: Buffer.alloc(0) })
+      await route.fulfill({
+        status: 200,
+        contentType: "image/png",
+        body: Buffer.alloc(0),
+      })
     })
 
     await createBoard(page)
     await addCard(page, "To Do")
     await retitleCard(page, "Untitled card", "Image")
-    await editCardBody(page, "Image", "![A nice picture](https://example.com/pic.png)")
+    await editCardBody(
+      page,
+      "Image",
+      "![A nice picture](https://example.com/pic.png)"
+    )
 
     await card(page, "Image").click()
     await expect(
