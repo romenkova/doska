@@ -12,7 +12,7 @@ describe("web-db", () => {
       dashboards: Object.keys(DashboardSchema.shape),
     }).toMatchInlineSnapshot(`
       {
-        "VERSION": 18,
+        "VERSION": 19,
         "cards": [
           "id",
           "title",
