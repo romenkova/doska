@@ -1,5 +1,6 @@
 # Smaller things
 
-- A new card closed without any edits is discarded
-- **Delete forever** button in the Trash
-- **Empty** on a new board now really starts with no columns
+- **Theme** is in Settings → Appearance now, with a System option
+- The desktop app opens the last used board on launch
+- Links with custom schemes are supported
+- Search in **Move to board**

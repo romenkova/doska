@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.32.0] - 2026-12-17
+
+### Added
+
+- Deadlines can carry a due time, a start date (a span of days) and a start
+  time. The deadline picker is new, and shared by the card menu and the card
+  view.
+- Time zone setting: times on cards are shown and set in the chosen zone.
+- Add to calendar, from the deadline picker: downloads the card as an `.ics`
+  event, with a link back to the card.
+- Deep links on desktop: `doska://card/<id>` and `doska://board/<id>` open the
+  card or board, wherever it has moved since.
+- Links with custom URL schemes (`obsidian://`, `things://` and the like) open
+  in their app. Pasting one over selected text makes a link.
+- Theme setting under Settings → Appearance: System, Light or Dark. System
+  follows the OS.
+- The desktop app reopens the last used board on launch.
+- Search in the card menu's Move to board list.
+- MCP `create_card` and `update_card` take `deadlineTime`, `startDate`,
+  `startTime` and `timeZone`.
+
+### Changed
+
+- The theme toggle is gone from the sidebar and public header; the theme lives
+  in Settings.
+- Clicking a task's label no longer toggles its checkbox. Only the box does.
+
+### Fixed
+
+- An empty `- [ ]` with no label no longer counts towards a card's task total.
+- Move to board no longer crashes on a board without a title.
+- Signed out, the sync indicator no longer shows a second Sign in prompt.
+
 ## [0.31.0] - 2026-11-26
 
 ### Added

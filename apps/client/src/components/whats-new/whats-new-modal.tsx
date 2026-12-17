@@ -1,9 +1,9 @@
 import { SlidesModal } from "@doska/ui-kit"
-import archive from "./slides/archive.md?raw"
+import schedule from "./slides/schedule.md?raw"
 import smallerThings from "./slides/smaller-things.md?raw"
 import feedback from "./slides/feedback.md?raw"
 
-const SLIDES = [archive, smallerThings, feedback]
+const SLIDES = [schedule, smallerThings, feedback]
 
 interface IProps {
   open: boolean
