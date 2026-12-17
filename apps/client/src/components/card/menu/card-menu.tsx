@@ -5,10 +5,9 @@ import {
   Menu,
   MenuTrigger,
   useIsMobile,
-  type MenuActions,
 } from "@doska/ui-kit"
 import { MoreHorizontal } from "lucide-react"
-import { useRef, type ReactNode } from "react"
+import type { ReactNode } from "react"
 import { CardMenuItems } from "./menu-items"
 
 interface IProps {
@@ -18,10 +17,8 @@ interface IProps {
 }
 
 export function CardMenu({ cardId, onEdit, onShowHistory }: IProps) {
-  const actionsRef = useRef<MenuActions>(null)
-
   return (
-    <Menu actionsRef={actionsRef}>
+    <Menu>
       <MenuTrigger
         render={
           <Button
@@ -39,7 +36,6 @@ export function CardMenu({ cardId, onEdit, onShowHistory }: IProps) {
         cardId={cardId}
         onEdit={onEdit}
         onShowHistory={onShowHistory}
-        closeMenu={() => actionsRef.current?.close()}
       />
     </Menu>
   )
@@ -53,19 +49,17 @@ export function CardContextMenu({
   onShowHistory,
 }: IProps & { children: ReactNode; isEnabled?: boolean }) {
   const isMobile = useIsMobile()
-  const actionsRef = useRef<MenuActions>(null)
 
   if (!isEnabled || isMobile) return children
 
   return (
-    <ContextMenu actionsRef={actionsRef}>
+    <ContextMenu>
       <ContextMenuTrigger>{children}</ContextMenuTrigger>
       <CardMenuItems
         align="start"
         cardId={cardId}
         onEdit={onEdit}
         onShowHistory={onShowHistory}
-        closeMenu={() => actionsRef.current?.close()}
       />
     </ContextMenu>
   )

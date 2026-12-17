@@ -1,12 +1,17 @@
 import { Calendar } from "lucide-react"
-import { cn } from "./lib/cn"
-import { useDayChanged } from "./lib/use-day-changed"
 import {
   deadlineRelative,
   deadlineStatus,
+  formatDeadline,
   formatDeadlineShort,
+  formatSchedule,
+  inZone,
   type DeadlineStatus,
 } from "@doska/utils"
+import { cn } from "./lib/cn"
+import { useDayChanged } from "./lib/use-day-changed"
+import { useTimeZone } from "./lib/use-time-zone"
+import type { DeadlineValue } from "./deadline-value"
 
 const CHIP_BY_STATUS: Record<DeadlineStatus, string> = {
   overdue: "text-destructive/80",
@@ -15,7 +20,7 @@ const CHIP_BY_STATUS: Record<DeadlineStatus, string> = {
 }
 
 interface IProps {
-  value: string | null
+  value: DeadlineValue
   className?: string
   done: boolean
 }
@@ -26,15 +31,14 @@ interface IProps {
  */
 export function DeadlineChip({ value, className, done }: IProps) {
   useDayChanged()
-  const status = done || !value ? "upcoming" : deadlineStatus(value)
-  const label = value
-    ? status === "soon" || status === "overdue"
-      ? deadlineRelative(value)
-      : formatDeadlineShort(value)
-    : null
+  const zone = useTimeZone()
+  const shown = inZone(value, zone)
+  const { deadline } = shown
+  const status = done || !deadline ? "upcoming" : deadlineStatus(deadline)
 
   return (
     <span
+      title={deadline ? titleOf(value, shown) : undefined}
       className={cn(
         "inline-flex items-center gap-1",
         "text-sm font-semibold tabular-nums md:text-xs",
@@ -43,7 +47,37 @@ export function DeadlineChip({ value, className, done }: IProps) {
       )}
     >
       <Calendar className="size-4 md:size-3.5 shrink-0" />
-      <span className="whitespace-nowrap">{label}</span>
+      <span className="whitespace-nowrap">
+        {deadline ? deadlineLabelOf(shown, status) : null}
+      </span>
     </span>
   )
+}
+
+function deadlineLabelOf(value: DeadlineValue, status: DeadlineStatus): string {
+  const deadline = value.deadline!
+  if (value.startDate) {
+    const sameYear = value.startDate.slice(0, 4) === deadline.slice(0, 4)
+    const start = sameYear
+      ? formatDeadlineShort(value.startDate).slice(0, 5)
+      : formatDeadlineShort(value.startDate)
+    return `${start} - ${formatDeadlineShort(deadline)}`
+  }
+  const day =
+    status === "soon" || status === "overdue"
+      ? deadlineRelative(deadline)
+      : formatDeadlineShort(deadline)
+  return withTime(day, value.deadlineTime)
+}
+
+/** The full schedule, plus how it was set when that was in another zone. */
+function titleOf(stored: DeadlineValue, shown: DeadlineValue): string {
+  const title = formatSchedule(shown, formatDeadline)
+  if (stored.deadlineTz === shown.deadlineTz) return title
+  const original = formatSchedule(stored, formatDeadline)
+  return `${title} (${original} ${stored.deadlineTz})`
+}
+
+function withTime(day: string, time: string | null): string {
+  return time ? `${day} ${time}` : day
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { NO_SCHEDULE } from "@doska/contract"
 import { CardFile } from "../src/card-file"
 import { makeCard } from "./fakes"
 
@@ -121,7 +122,65 @@ describe("CardFile", () => {
       CardFile.fromCard(card).text.replace("deadline: 2026-09-01\n", "")
     )
 
-    expect(edited.patchFor(card)).toEqual({ deadline: null })
+    expect(edited.patchFor(card)).toEqual(NO_SCHEDULE)
+  })
+
+  describe("schedule", () => {
+    const timed = {
+      columnId: "col-1",
+      deadline: "2026-09-01",
+      deadlineTime: "17:00",
+      startDate: "2026-08-30",
+      startTime: "09:00",
+      deadlineTz: "Europe/Berlin",
+    }
+
+    it("round-trips start, times and zone", () => {
+      const card = makeCard(timed)
+      const parsed = CardFile.parse(CardFile.fromCard(card).text)
+
+      expect(parsed.schedule).toEqual({
+        deadline: "2026-09-01",
+        deadlineTime: "17:00",
+        startDate: "2026-08-30",
+        startTime: "09:00",
+        deadlineTz: "Europe/Berlin",
+      })
+      expect(parsed.patchFor(card)).toBeNull()
+    })
+
+    it("sends the whole schedule when a time changes", () => {
+      const card = makeCard(timed)
+      const edited = CardFile.parse(
+        CardFile.fromCard(card).text.replace(
+          "deadlineTime: 17:00",
+          "deadlineTime: 9:30"
+        )
+      )
+
+      expect(edited.patchFor(card)).toEqual({
+        deadline: "2026-09-01",
+        deadlineTime: "09:30",
+        startDate: "2026-08-30",
+        startTime: "09:00",
+        deadlineTz: "Europe/Berlin",
+      })
+    })
+
+    it("clears start and times when only the date is edited", () => {
+      const card = makeCard(timed)
+      const edited = CardFile.parse(
+        CardFile.fromCard(card).text.replace(
+          "deadline: 2026-09-01",
+          "deadline: 2026-09-05"
+        )
+      )
+
+      expect(edited.patchFor(card)).toEqual({
+        ...NO_SCHEDULE,
+        deadline: "2026-09-05",
+      })
+    })
   })
 
   it("ignores a trailing newline an editor added", () => {

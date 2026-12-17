@@ -28,6 +28,11 @@ export async function downloadBlob(blob: Blob, name: string): Promise<void> {
     }
   }
 
+  saveBlob(blob, name)
+}
+
+/** Straight to a download, never the share sheet. */
+export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob)
   downloadUrl(url, name)
   // Revoking straight away can cancel the download that just started.

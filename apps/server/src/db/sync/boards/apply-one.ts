@@ -1,6 +1,7 @@
 import {
   CARD_FIELD_GROUP,
   COLUMN_FIELD_GROUP,
+  normalizeSchedule,
   type Change,
 } from "@doska/contract"
 import { mergeRecord } from "@doska/merge"
@@ -77,7 +78,7 @@ export async function applyOne(
         body: record.body,
         position: record.position,
         number: stored?.number ?? (await allocateCardNumber(tx, boardId)),
-        deadline: record.deadline,
+        ...normalizeSchedule(record),
         priority: record.priority,
         tags: record.tags,
         users: record.users,

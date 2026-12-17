@@ -85,6 +85,8 @@ export async function applyDashboardRemote(
   }
 
   for (const { store, record } of changes) {
+    // A newer server may send stores this build doesn't know; never file them elsewhere.
+    if (store !== DASHBOARDS && store !== SIDEBAR) continue
     clock.receive(record.updatedAt)
     const existing = await runtime().db.get<{ updatedAt: number }>(
       store,
