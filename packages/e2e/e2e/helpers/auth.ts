@@ -22,11 +22,9 @@ const APP_ORIGIN = process.env.BASE_URL || "http://localhost:4173"
 
 /**
  * The sidebar's sign-in control: the whole account row, labelled so only once
- * the session check has resolved to signed-out. Scoped to the sidebar because
- * an open board shows a second control with the same accessible name (the
- * deck's sync indicator turns into one while signed out).
+ * the session check has resolved to signed-out.
  */
-function sidebarSignIn(page: Page) {
+export function sidebarSignIn(page: Page) {
   return page
     .locator('[data-slot="sidebar"]')
     .getByRole("button", { name: "Sign in to sync", exact: true })
