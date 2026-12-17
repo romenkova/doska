@@ -4,11 +4,9 @@ import {
   Check,
   CloudOff,
   LoaderCircle,
-  LogIn,
   PencilLine,
   TriangleAlert,
 } from "lucide-react"
-import { useLoginPrompt } from "@/providers/login-prompt/login-prompt-context"
 import {
   sync,
   useConnection,
@@ -75,26 +73,8 @@ export function SyncIndicator() {
   const connection = useConnection()
   const acknowledged = useOfflineAcknowledged()
   const { authed } = useAuth()
-  const openLogin = useLoginPrompt()
 
-  // Signed out, sync can't run — point the user at the login prompt instead of
-  // showing a misleading "sync failed". (`authed === null` is the pre-check
-  // state; treat it as signed-in to avoid a flash.)
-  if (authed === false) {
-    return (
-      <Button
-        variant="secondary"
-        aria-label="Sign in to sync"
-        title="Sign in to sync"
-        onClick={openLogin}
-        className="text-muted-foreground"
-        tooltip={false}
-      >
-        <span>Sign in to sync</span>
-        <LogIn />
-      </Button>
-    )
-  }
+  if (authed === false) return null
 
   const { Icon, label, spin, className } = view(state, connection, acknowledged)
 
