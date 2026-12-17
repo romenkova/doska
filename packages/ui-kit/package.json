@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",
+    "@doska/contract": "workspace:*",
     "@doska/markdown": "workspace:*",
     "@doska/tokens": "workspace:*",
     "@doska/utils": "workspace:*",

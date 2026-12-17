@@ -2,6 +2,7 @@ import { useState } from "react"
 import { format, isValid, parse } from "date-fns"
 import { CalendarPlus } from "lucide-react"
 import type { DateRange } from "react-day-picker"
+import { normalizeSchedule } from "@doska/contract"
 import { addDays, inZone, todayIso } from "@doska/utils"
 import { Calendar } from "./calendar"
 import { Checkbox } from "./checkbox"
@@ -41,16 +42,18 @@ export function DeadlinePicker({
   onAddToCalendar,
 }: IProps) {
   const zone = useTimeZone()
-  const value = inZone(stored, zone)
+  const [value, setValue] = useState(() => inZone(stored, zone))
   function onChange(next: DeadlineValue) {
     const timed = Boolean(next.deadlineTime || next.startTime)
-    save({
+    const schedule = normalizeSchedule({
       deadline: next.deadline,
       deadlineTime: next.deadlineTime,
       startDate: next.startDate,
       startTime: next.startTime,
       deadlineTz: timed ? zone : null,
     })
+    setValue(schedule)
+    save(schedule)
   }
   // Local, so a box ticked before anything is filled in stays ticked.
   const [isRange, setIsRange] = useState(value.startDate !== null)
