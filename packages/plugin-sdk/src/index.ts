@@ -1,4 +1,17 @@
 // Must stay first: React DOM reads the polyfilled globals when it loads.
-export { definePlugin, type Plugin } from "./runtime"
-export { Collapsible, Item, List } from "./components"
-export type { SlotProps, TaskListItem } from "./protocol"
+export { definePlugin, updateCard, type Plugin } from "./runtime"
+export {
+  Box,
+  CardBar,
+  Canvas,
+  Collapsible,
+  Item,
+  List,
+  Text,
+} from "./components"
+export type {
+  BoardCard,
+  BoardColumn,
+  SlotProps,
+  TaskListItem,
+} from "./protocol"

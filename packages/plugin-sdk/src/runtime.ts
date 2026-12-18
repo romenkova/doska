@@ -6,16 +6,25 @@ import {
   createRemoteElement,
   RemoteRootElement,
 } from "@remote-dom/core/elements"
+import { callHandle } from "./handles"
 import {
   ELEMENTS,
+  type CardDates,
   type HostMessage,
   type PluginMessage,
   type SlotName,
   type SlotProps,
+  type ViewInfo,
 } from "./protocol"
 
-export type Plugin = {
-  [Slot in SlotName]?: ComponentType<SlotProps[Slot]>
+export interface Plugin {
+  taskList?: ComponentType<SlotProps["taskList"]>
+  boardView?: ViewInfo & { component: ComponentType<SlotProps["boardView"]> }
+}
+
+function componentFor(plugin: Plugin, slot: SlotName) {
+  if (slot === "boardView") return plugin.boardView?.component
+  return plugin[slot]
 }
 
 customElements.define("remote-root", RemoteRootElement)
@@ -28,6 +37,49 @@ customElements.define(
   ELEMENTS.collapsible,
   createRemoteElement({ properties: { summary: { type: String } } })
 )
+customElements.define(
+  ELEMENTS.canvas,
+  createRemoteElement({
+    properties: { width: { type: Number }, height: { type: Number } },
+  })
+)
+const rect = {
+  x: { type: Number },
+  y: { type: Number },
+  width: { type: Number },
+  height: { type: Number },
+} as const
+customElements.define(
+  ELEMENTS.box,
+  createRemoteElement({ properties: { ...rect, tone: { type: String } } })
+)
+customElements.define(
+  ELEMENTS.text,
+  createRemoteElement({
+    properties: { x: { type: Number }, y: { type: Number }, muted: {} },
+  })
+)
+customElements.define(
+  ELEMENTS.cardBar,
+  createRemoteElement({
+    properties: {
+      ...rect,
+      card: { type: String },
+      moveHandle: { type: String },
+    },
+  })
+)
+
+let port: MessagePort | null = null
+
+function send(message: PluginMessage) {
+  port?.postMessage(message)
+}
+
+/** Writes a card's dates; the host checks them before saving. */
+export function updateCard(card: string, dates: CardDates) {
+  send({ type: "updateCard", card, dates })
+}
 
 export function definePlugin(plugin: Plugin) {
   const roots = new Map<string, Root>()
@@ -36,17 +88,20 @@ export function definePlugin(plugin: Plugin) {
   self.addEventListener(
     "message",
     (event: MessageEvent) => {
-      const port: MessagePort = event.data
-      const send = (message: PluginMessage) => port.postMessage(message)
+      port = event.data as MessagePort
 
       port.onmessage = ({ data }: MessageEvent<HostMessage>) => {
+        if (data.type === "call") {
+          callHandle(data.handle, data.args)
+          return
+        }
         if (data.type === "unmount") {
           roots.get(data.id)?.unmount()
           roots.delete(data.id)
           return
         }
 
-        const component = plugin[data.slot]
+        const component = componentFor(plugin, data.slot)
         if (!component) return
 
         let root = roots.get(data.id)
@@ -61,13 +116,23 @@ export function definePlugin(plugin: Plugin) {
               call: () => undefined,
             })
           )
-          root = createRoot(element)
+          root = createRoot(element, { identifierPrefix: `${id}-` })
           roots.set(id, root)
         }
-        root.render(createElement(component, data.props))
+        root.render(
+          createElement(component as ComponentType<object>, data.props)
+        )
       }
 
-      send({ type: "ready", slots: Object.keys(plugin) as SlotName[] })
+      const slots = (Object.keys(plugin) as SlotName[]).filter((slot) =>
+        componentFor(plugin, slot)
+      )
+      const view = plugin.boardView
+      send({
+        type: "ready",
+        slots,
+        boardView: view && { title: view.title, icon: view.icon },
+      })
     },
     { once: true }
   )

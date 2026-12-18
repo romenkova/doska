@@ -1,14 +1,19 @@
 import { RemoteReceiver } from "@remote-dom/core/receivers"
 import type {
+  CardDates,
   HostMessage,
   PluginMessage,
   SlotName,
   SlotProps,
+  ViewInfo,
 } from "@doska/plugin-sdk/protocol"
 
 export interface LoadedPlugin {
+  /** The plugin's folder name. */
+  id: string
   port: MessagePort
   slots: SlotName[]
+  boardView?: ViewInfo
 }
 
 // Dev-only loading: whatever `pnpm build` left in plugins/*/dist.
@@ -31,12 +36,14 @@ addEventListener("message", (event) => {
 })
 </script>`
 
-const plugins: LoadedPlugin[] = []
+// Replaced, never mutated, so `getPlugins` is a stable store snapshot.
+let plugins: LoadedPlugin[] = []
 const receivers = new Map<string, RemoteReceiver>()
 const versions = new Map<string, number>()
 const mounted = new Map<string, string>()
 const listeners = new Set<() => void>()
 let started = false
+let cardWriter: ((card: string, dates: CardDates) => void) | null = null
 let nextMountId = 0
 
 function notify() {
@@ -47,7 +54,21 @@ function send(plugin: LoadedPlugin, message: HostMessage) {
   plugin.port.postMessage(message)
 }
 
-async function startPlugin(load: () => Promise<string>) {
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
+
+// The worker is untrusted, so its writes are checked like user input.
+function isValidDates(dates: CardDates) {
+  if (typeof dates.deadline !== "string" || !ISO_DATE.test(dates.deadline))
+    return false
+  if (dates.startDate === null) return true
+  return (
+    typeof dates.startDate === "string" &&
+    ISO_DATE.test(dates.startDate) &&
+    dates.startDate <= dates.deadline
+  )
+}
+
+async function startPlugin(id: string, load: () => Promise<string>) {
   const code = await load()
 
   const iframe = document.createElement("iframe")
@@ -61,8 +82,15 @@ async function startPlugin(load: () => Promise<string>) {
   const { port1, port2 } = new MessageChannel()
   port1.onmessage = ({ data }: MessageEvent<PluginMessage>) => {
     if (data.type === "ready") {
-      plugins.push({ port: port1, slots: data.slots })
+      plugins = [
+        ...plugins,
+        { id, port: port1, slots: data.slots, boardView: data.boardView },
+      ]
       notify()
+      return
+    }
+    if (data.type === "updateCard") {
+      if (isValidDates(data.dates)) cardWriter?.(data.card, data.dates)
       return
     }
     const receiver = receivers.get(data.id)
@@ -78,12 +106,26 @@ async function startPlugin(load: () => Promise<string>) {
 export function subscribe(listener: () => void) {
   if (!started) {
     started = true
-    for (const load of Object.values(bundles)) void startPlugin(load)
+    for (const [path, load] of Object.entries(bundles))
+      void startPlugin(pluginId(path), load)
   }
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
   }
+}
+
+function pluginId(path: string) {
+  const parts = path.split("/")
+  return parts[parts.length - 3]!
+}
+
+export function getPlugins() {
+  return plugins
+}
+
+export function pluginById(id: string) {
+  return plugins.find((plugin) => plugin.id === id)
 }
 
 export function pluginFor(slot: SlotName) {
@@ -126,4 +168,19 @@ export function renderSlot<Name extends SlotName>(
   const id = mounted.get(slot)
   if (id === undefined) return
   send(plugin, { type: "render", id, slot: name, props })
+}
+
+export function callHandle(
+  plugin: LoadedPlugin,
+  handle: string,
+  args: unknown[]
+) {
+  send(plugin, { type: "call", handle, args })
+}
+
+/** Where plugin card writes go; set by whichever board view is open. */
+export function setCardWriter(
+  writer: ((card: string, dates: CardDates) => void) | null
+) {
+  cardWriter = writer
 }

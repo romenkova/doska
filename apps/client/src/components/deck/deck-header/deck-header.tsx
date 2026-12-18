@@ -3,7 +3,7 @@ import { Plus } from "lucide-react"
 import { PageHeader } from "../../app/page-header"
 import { BoardActionsMenu } from "./board-actions-menu"
 import { SearchButton } from "./search-button"
-import { RowViewButton } from "./row-view-button"
+import { ViewMenu } from "./view-menu"
 import { ShareButton } from "./share-button"
 import { UserFilter } from "./user-filter"
 import type { Column, DashboardView } from "@doska/core"
@@ -63,7 +63,7 @@ export function DeckHeader({
           <Plus />
         </Button>
         <SearchButton boardId={boardId} />
-        <RowViewButton view={view} onChangeView={onChangeView} />
+        <ViewMenu view={view} onChangeView={onChangeView} />
         <ShareButton boardId={boardId} title={title} />
         <VaultButton />
         <BoardActionsMenu

@@ -898,6 +898,31 @@ importers:
         specifier: ~6
         version: 6.0.3
 
+  plugins/gantt:
+    dependencies:
+      '@doska/plugin-sdk':
+        specifier: workspace:*
+        version: link:../../packages/plugin-sdk
+      react:
+        specifier: 19.2.3
+        version: 19.2.3
+      react-dom:
+        specifier: 19.2.3
+        version: 19.2.3(react@19.2.3)
+    devDependencies:
+      '@doska/configs':
+        specifier: workspace:*
+        version: link:../../packages/configs
+      '@types/react':
+        specifier: ~19.2.18
+        version: 19.2.18
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
+      typescript:
+        specifier: ~6
+        version: 6.0.3
+
 packages:
 
   '@apideck/better-ajv-errors@0.3.7':

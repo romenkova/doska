@@ -18,4 +18,4 @@ export type Board = {
 }
 
 /** How a board renders: its columns, or every card as one date-grouped list. */
-export type DashboardView = "board" | "rows"
+export type DashboardView = "board" | "rows" | `plugin:${string}`

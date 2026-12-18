@@ -24,6 +24,7 @@ import { DragStateProvider } from "./drag-state"
 import { DeckHeader } from "./deck-header/deck-header"
 import { TagFilterPills } from "./deck-header/tag-filter-pills"
 import { DeckRowsView } from "./deck-rows-view"
+import { PluginBoardView } from "@/plugins/plugin-board-view"
 import { SyncIndicator } from "./sync-indicator"
 import { useSidebarCardDrop } from "./use-sidebar-card-drop"
 
@@ -88,10 +89,11 @@ export function Deck({
   const grouped = groupCardsByColumn(visible)
   const orderedColumns = [...board.columns].sort(byPosition)
   const isEmpty =
-    !isLoading &&
-    orderedColumns.length === 0 &&
-    blankBoardId !== dashboard.id
+    !isLoading && orderedColumns.length === 0 && blankBoardId !== dashboard.id
   const sort = dashboard.sort ?? []
+  const pluginViewId = view.startsWith("plugin:")
+    ? view.slice("plugin:".length)
+    : null
   const { hold, release, place } = useLandingSlot(sort.length > 0)
 
   return (
@@ -149,7 +151,14 @@ export function Deck({
           {!isEmpty && view === "rows" && (
             <DeckRowsView board={visible} title={dashboard.title} />
           )}
-          {!isEmpty && view !== "rows" && (
+          {!isEmpty && pluginViewId !== null && (
+            <PluginBoardView
+              pluginId={pluginViewId}
+              board={visible}
+              onPatchCard={onPatchCard}
+            />
+          )}
+          {!isEmpty && view !== "rows" && pluginViewId === null && (
             <>
               {grouped.map(({ column, cards }) => {
                 const ordered = place(sortCards(cards, sort), column.id)
