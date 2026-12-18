@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "esbuild src/main.tsx --bundle --format=iife --minify --define:process.env.NODE_ENV='\"production\"' --outfile=dist/main.js",
+    "dev": "esbuild src/main.tsx --bundle --format=iife --minify --define:process.env.NODE_ENV='\"production\"' --outfile=dist/main.js --watch=forever",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -14,6 +14,7 @@ export interface LoadedPlugin {
   port: MessagePort
   slots: SlotName[]
   boardView?: ViewInfo
+  iframe: HTMLIFrameElement
 }
 
 // Dev-only loading: whatever `pnpm build` left in plugins/*/dist.
@@ -68,9 +69,7 @@ function isValidDates(dates: CardDates) {
   )
 }
 
-async function startPlugin(id: string, load: () => Promise<string>) {
-  const code = await load()
-
+async function startPlugin(id: string, code: string) {
   const iframe = document.createElement("iframe")
   iframe.sandbox.add("allow-scripts")
   iframe.hidden = true
@@ -82,11 +81,21 @@ async function startPlugin(id: string, load: () => Promise<string>) {
   const { port1, port2 } = new MessageChannel()
   port1.onmessage = ({ data }: MessageEvent<PluginMessage>) => {
     if (data.type === "ready") {
-      plugins = [
-        ...plugins,
-        { id, port: port1, slots: data.slots, boardView: data.boardView },
-      ]
+      // A reload swaps in only once the new code is up, so views never blank.
+      const previous = pluginById(id)
+      const next: LoadedPlugin = {
+        id,
+        port: port1,
+        slots: data.slots,
+        boardView: data.boardView,
+        iframe,
+      }
+      plugins = [...plugins.filter((plugin) => plugin !== previous), next]
       notify()
+      if (previous) {
+        previous.port.close()
+        previous.iframe.remove()
+      }
       return
     }
     if (data.type === "updateCard") {
@@ -103,11 +112,20 @@ async function startPlugin(id: string, load: () => Promise<string>) {
   iframe.contentWindow?.postMessage({ code, port: port2 }, "*", [port2])
 }
 
+// Sent by the `doska-plugin-hot-reload` plugin in vite.config.ts.
+import.meta.hot?.on(
+  "doska:plugin-update",
+  ({ id, code }: { id: string; code: string }) => {
+    // Before the first slot mounts nothing is loaded; that load reads fresh code.
+    if (started) void startPlugin(id, code)
+  }
+)
+
 export function subscribe(listener: () => void) {
   if (!started) {
     started = true
     for (const [path, load] of Object.entries(bundles))
-      void startPlugin(pluginId(path), load)
+      void load().then((code) => startPlugin(pluginId(path), code))
   }
   listeners.add(listener)
   return () => {

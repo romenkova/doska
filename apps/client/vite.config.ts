@@ -1,4 +1,5 @@
 import { execSync } from "child_process"
+import { readdirSync } from "fs"
 import path from "path"
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
@@ -47,6 +48,35 @@ function preloadFonts(): Plugin {
   }
 }
 
+const PLUGINS_DIR = path.resolve(__dirname, "../../plugins")
+
+/**
+ * Hot-swaps a plugin when its `dist/main.js` is rebuilt: the new code goes to
+ * the page over the HMR socket and the page restarts just that plugin's
+ * worker, instead of Vite reloading the whole app.
+ */
+function pluginHotReload(): Plugin {
+  return {
+    name: "doska-plugin-hot-reload",
+    apply: "serve",
+    configureServer(server) {
+      for (const name of readdirSync(PLUGINS_DIR))
+        server.watcher.add(path.join(PLUGINS_DIR, name, "dist"))
+    },
+    async hotUpdate({ file, read }) {
+      const relative = path.relative(PLUGINS_DIR, file).split(path.sep)
+      if (relative.length !== 3 || relative[1] !== "dist") return
+      if (relative[2] !== "main.js") return
+      if (this.environment.name === "client")
+        this.environment.hot.send("doska:plugin-update", {
+          id: relative[0],
+          code: await read(),
+        })
+      return []
+    },
+  }
+}
+
 function appVersion(): string {
   if (process.env.APP_VERSION) return process.env.APP_VERSION
   try {
@@ -91,6 +121,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     preloadFonts(),
+    pluginHotReload(),
     VitePWA({
       // The desktop build reuses this bundle inside a Tauri webview, where a
       // service worker is unwanted — so registration is opt-in from `lib/pwa`
