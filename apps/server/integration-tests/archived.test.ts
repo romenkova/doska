@@ -1,4 +1,4 @@
-import { CARD_GROUPS, type Card } from "@doska/contract"
+import { NO_SCHEDULE, CARD_GROUPS, type Card } from "@doska/contract"
 import { beforeAll, beforeEach, describe, expect, test } from "vitest"
 import { getDB } from "../src/db/get-db"
 import { cards } from "../src/db/schema"
@@ -27,7 +27,7 @@ function card(patch: Partial<Card> = {}): Card {
     position: "a",
     columnId: "c1",
     number: null,
-    deadline: null,
+    ...NO_SCHEDULE,
     priority: "",
     tags: [],
     users: [],

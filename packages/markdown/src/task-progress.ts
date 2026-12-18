@@ -1,6 +1,8 @@
 // Matches a GFM task-list marker at the start of a list item, e.g. "- [ ] ".
-const TASK_RE = /^(\s*[-*+]\s+)\[([ xX])\]/gm
-const LINE_TASK_RE = new RegExp(TASK_RE.source)
+// The item needs a label: GFM renders "- [ ]" alone as a plain bullet.
+const TASK_RE = /^(\s*[-*+]\s+)\[([ xX])\](?=[ \t]+\S)/gm
+// Matches empty tasks too, so the toggle shortcut flips them instead of nesting a new box.
+const LINE_TASK_RE = /^(\s*[-*+]\s+)\[([ xX])\]/
 const BULLET_RE = /^(\s*)([-*+]\s+)?/
 
 export interface TaskProgress {

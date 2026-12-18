@@ -1,3 +1,4 @@
+import { NO_SCHEDULE } from "@doska/contract"
 import { describe, expect, it } from "vitest"
 import type { Card, Column } from "../src/types"
 import { touchCard, touchColumn } from "../src/api/sync/touch"
@@ -9,7 +10,7 @@ const card: Card = {
   position: "a0",
   columnId: "col",
   number: null,
-  deadline: null,
+  ...NO_SCHEDULE,
   priority: "",
   tags: [],
   users: [],

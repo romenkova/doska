@@ -1,5 +1,10 @@
 import { PRIORITIES } from "@doska/tokens"
-import { formatDeadlineShort } from "@doska/utils"
+import {
+  formatDeadlineShort,
+  formatSchedule,
+  inZone,
+  type ZonedSchedule,
+} from "@doska/utils"
 import type { HistoryEntry } from "../../types"
 
 export type EntryPart =
@@ -102,9 +107,11 @@ function priorityLabel(id: string): string {
   return PRIORITIES.find((priority) => priority.id === id)?.label ?? id
 }
 
-function deadlineLabel(date: string): string {
-  if (!date) return ""
-  return formatDeadlineShort(date)
+/** Older rows hold a bare `YYYY-MM-DD`; newer ones the whole schedule. */
+function deadlineLabel(value: unknown): string {
+  if (!value) return ""
+  if (typeof value === "string") return formatDeadlineShort(value)
+  return formatSchedule(inZone(value as ZonedSchedule), formatDeadlineShort)
 }
 
 function describeEdit(data: Data, name: EntryPart[]): EntryPart[] | null {
@@ -112,7 +119,7 @@ function describeEdit(data: Data, name: EntryPart[]): EntryPart[] | null {
     case "priority":
       return describeValue("priority", name, priorityLabel(asText(data.to)))
     case "deadline":
-      return describeValue("deadline", name, deadlineLabel(asText(data.to)))
+      return describeValue("deadline", name, deadlineLabel(data.to))
     case "tags":
     case "users":
     case "attachments":

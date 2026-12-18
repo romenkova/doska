@@ -12,7 +12,6 @@ import { useAuth } from "@/lib/hooks"
 import { AppSidebarHeader } from "./app-sidebar-header"
 import { DashboardsList } from "./dashboards-list/dashboards-list"
 import { SidebarAccount } from "./sidebar-account"
-import { SidebarThemeButton } from "./sidebar-theme-button"
 import { SettingsButton } from "@/components/settings/settings-button"
 import { TrashButton } from "@/components/trash/trash-button"
 import { HistoryButton } from "@/components/history/history-button"
@@ -56,7 +55,6 @@ export function AppSidebar() {
         )}
       >
         <SidebarMenu>
-          <SidebarThemeButton />
           <HistoryButton />
           <SettingsButton />
         </SidebarMenu>

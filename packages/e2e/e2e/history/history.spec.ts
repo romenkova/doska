@@ -1,7 +1,12 @@
 import { test, expect, type Page } from "@playwright/test"
 import {
   addCard,
+  closeDeadlinePicker,
   authenticate,
+  chipDate,
+  isoIn,
+  openDeadlinePicker,
+  pickDay,
   boardTitle,
   cardPanel,
   createBoard,
@@ -79,6 +84,44 @@ test.describe("history", () => {
       sentence("You renamed card Plan Ship"),
       sentence("You created card Plan"),
     ])
+  })
+
+  test.describe("schedule", () => {
+    const ZONE = "Asia/Kolkata"
+    test.use({ timezoneId: ZONE })
+
+    test("a start and times land on the deadline row", async ({ page }) => {
+      const start = isoIn(1, ZONE)
+      const due = isoIn(7, ZONE)
+      await createBoard(page)
+      await addCard(page, "To Do", "Plan")
+      const picker = await openDeadlinePicker(page, "Plan")
+      await picker.getByRole("button", { name: "In 7d", exact: true }).click()
+      await picker.getByText("Start date", { exact: true }).click()
+      await pickDay(page, start)
+      await closeDeadlinePicker(page)
+
+      await openCardHistory(page, "Plan")
+      await expect(
+        historyRow(
+          page,
+          `You set deadline of Plan to ${chipDate(start, ZONE)} - ${chipDate(due, ZONE)}`
+        )
+      ).toBeVisible()
+      await page.keyboard.press("Escape")
+
+      const again = await openDeadlinePicker(page, "Plan")
+      await again.getByText("Time", { exact: true }).click()
+      await closeDeadlinePicker(page)
+
+      await openCardHistory(page, "Plan")
+      await expect(
+        historyRow(
+          page,
+          `You set deadline of Plan to ${chipDate(start, ZONE)} 09:00 - ${chipDate(due, ZONE)} 18:00`
+        )
+      ).toBeVisible()
+    })
   })
 
   test("a card another client added has no history", async ({

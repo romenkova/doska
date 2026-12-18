@@ -6,8 +6,10 @@ import { useAuth } from "@/lib/hooks"
 import { isDesktop } from "@/lib/platform"
 import { SettingsSection } from "./section"
 import { SettingsRow } from "./settings-row"
+import { AppearanceSection } from "./sections/appearance"
 import { CardViewSection } from "./sections/card-view"
 import { QuickNoteSection } from "./sections/quick-note"
+import { TimeZoneSection } from "./sections/time-zone"
 import { UpdatesSection } from "./sections/updates"
 
 interface IProps {
@@ -33,7 +35,9 @@ export function SettingsModal({
         <ModalHeader onClose={() => onOpenChange(false)}>Settings</ModalHeader>
         <CardContent className="flex flex-col overflow-y-auto px-0">
           <UpdatesSection />
+          <AppearanceSection />
           <CardViewSection />
+          <TimeZoneSection />
           <QuickNoteSection />
           <SettingsSection>
             <div className="flex flex-col">

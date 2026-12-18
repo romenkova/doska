@@ -1,5 +1,11 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
-import { CARD_GROUPS, type Card, type CardGroup } from "@doska/contract"
+import {
+  CARD_GROUPS,
+  NO_SCHEDULE,
+  SCHEDULE_FIELDS,
+  type Card,
+  type CardGroup,
+} from "@doska/contract"
 import { taskProgress, toggleTaskByIndex } from "@doska/markdown/core"
 import { PRIORITIES } from "@doska/tokens"
 import { z } from "zod"
@@ -14,14 +20,9 @@ import {
   touchCard,
 } from "../board"
 import { reply } from "./reply"
+import { hasSchedule, scheduleFrom, scheduleParams } from "./schedule"
 import { shapeCard } from "./shape"
 import { pluralize } from "@doska/utils"
-
-const deadline = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Use an ISO date, e.g. 2026-07-31")
-  .nullable()
-  .describe("Calendar date, no time — this is what the upcoming view lists")
 
 export const PRIORITY_IDS = PRIORITIES.map((p) => p.id) as [string, ...string[]]
 
@@ -69,7 +70,7 @@ export function registerCardTools(server: McpServer, board: Board): void {
         columnId: z.string(),
         title: z.string(),
         body: z.string().optional(),
-        deadline: deadline.optional(),
+        ...scheduleParams,
         priority: priority.optional(),
         tags: tags.optional(),
         users: users.optional(),
@@ -81,12 +82,15 @@ export function registerCardTools(server: McpServer, board: Board): void {
       columnId,
       title,
       body,
-      deadline,
       priority,
       tags,
       users,
       place,
+      ...input
     }) => {
+      const schedule = hasSchedule(input)
+        ? scheduleFrom(input, null)
+        : NO_SCHEDULE
       const { cards } = await board.board(boardId)
       await board.column(boardId, columnId) // Reject an unknown column before writing.
       const assigned = users ? await board.assignable(boardId, users) : []
@@ -103,7 +107,7 @@ export function registerCardTools(server: McpServer, board: Board): void {
           ),
           columnId,
           number: null,
-          deadline: deadline ?? null,
+          ...schedule,
           priority: priority ?? "",
           tags: tags ?? [],
           users: assigned,
@@ -133,6 +137,9 @@ export function registerCardTools(server: McpServer, board: Board): void {
         "Edit a card's title, body, deadline, priority, tags, or assignees. " +
         "Omitted fields " +
         "are left alone; pass a null deadline or priority to clear it. " +
+        "Schedule fields (deadline, deadlineTime, startDate, startTime, " +
+        "timeZone) are set together: passing any clears the ones omitted, " +
+        "except deadline, which keeps its date. " +
         "`append` adds to the end " +
         "of the body instead of replacing it, which is the safe way to add " +
         "a note to a card you haven't read.",
@@ -147,7 +154,7 @@ export function registerCardTools(server: McpServer, board: Board): void {
           .describe(
             "Markdown appended as a new block. Ignored if `body` is set"
           ),
-        deadline: deadline.optional(),
+        ...scheduleParams,
         priority: priority.optional(),
         tags: tags.optional(),
         users: users.optional(),
@@ -159,12 +166,15 @@ export function registerCardTools(server: McpServer, board: Board): void {
       title,
       body,
       append,
-      deadline,
       priority,
       tags,
       users,
+      ...input
     }) => {
       const existing = await board.card(boardId, cardId)
+      const schedule = hasSchedule(input)
+        ? scheduleFrom(input, existing.deadline)
+        : existing
       const assigned = users && (await board.assignable(boardId, users))
 
       let nextBody = body ?? existing.body
@@ -177,7 +187,11 @@ export function registerCardTools(server: McpServer, board: Board): void {
         ...existing,
         title: title ?? existing.title,
         body: nextBody,
-        deadline: deadline === undefined ? existing.deadline : deadline,
+        deadline: schedule.deadline,
+        deadlineTime: schedule.deadlineTime,
+        startDate: schedule.startDate,
+        startTime: schedule.startTime,
+        deadlineTz: schedule.deadlineTz,
         priority: priority === undefined ? existing.priority : (priority ?? ""),
         tags: tags ?? existing.tags,
         users: assigned ?? existing.users,
@@ -185,7 +199,8 @@ export function registerCardTools(server: McpServer, board: Board): void {
       const groups: CardGroup[] = []
       if (next.title !== existing.title) groups.push("title")
       if (next.body !== existing.body) groups.push("body")
-      if (next.deadline !== existing.deadline) groups.push("deadline")
+      if (SCHEDULE_FIELDS.some((f) => next[f] !== existing[f]))
+        groups.push("deadline")
       if (next.priority !== existing.priority) groups.push("priority")
       if (tags !== undefined) groups.push("tags")
       if (assigned !== undefined) groups.push("users")

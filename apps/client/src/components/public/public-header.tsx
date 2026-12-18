@@ -1,5 +1,4 @@
 import { Anchor } from "lucide-react"
-import { ThemeToggle } from "@/components/theme-toggle"
 
 interface IProps {
   title?: string
@@ -28,8 +27,6 @@ export function PublicHeader({ title }: IProps) {
           </span>
         </>
       )}
-      <span className="flex-1" />
-      <ThemeToggle />
     </header>
   )
 }

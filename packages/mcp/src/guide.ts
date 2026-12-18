@@ -34,7 +34,10 @@ Archive
   them unless includeArchived is set.
 
 Deadlines
-- A card's deadline is a plain YYYY-MM-DD date, no time, no timezone.
+- A card's deadline is a YYYY-MM-DD date: the due day, and what list_upcoming
+  and sorting go by.
+- It may also carry a due time, a startDate (a span of days) and a startTime.
+  Times are HH:MM in the card's timeZone, which any time requires.
 - The app has an upcoming view across every board: overdue cards first, then
   today, then the next 60 days. list_upcoming returns exactly that set.
 

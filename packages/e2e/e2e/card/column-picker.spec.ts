@@ -47,6 +47,19 @@ test.describe("moving a card from its panel", () => {
     await expect(await columnCardTitles(page, "To Do")).toEqual([])
   })
 
+  test("the open card's menu can also move it to another board", async ({
+    page,
+  }) => {
+    await createBoard(page)
+    await addCard(page, "To Do")
+    await openCard(page, "Untitled card")
+
+    await cardPanel(page).getByRole("button", { name: "Card actions" }).click()
+    await expect(
+      page.getByRole("menuitem", { name: "Move to board", exact: true })
+    ).toBeVisible()
+  })
+
   test("a card opened from the digest can be moved without its board on screen", async ({
     page,
   }) => {

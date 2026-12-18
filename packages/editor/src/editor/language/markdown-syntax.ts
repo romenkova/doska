@@ -9,6 +9,7 @@ import { keymap } from "@codemirror/view"
 import { hashtag } from "./hashtag"
 import { highlightStyle } from "./highlight-style"
 import { mark } from "./mark"
+import { pasteLink } from "./paste-link"
 import { wikilink } from "./wikilink"
 
 export function markdownSyntax(): Extension {
@@ -19,6 +20,7 @@ export function markdownSyntax(): Extension {
       completeHTMLTags: false,
       addKeymap: false,
     }),
+    pasteLink,
     Prec.high(
       keymap.of([
         {

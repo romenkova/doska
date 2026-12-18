@@ -99,12 +99,12 @@ test.describe("field merge across devices", () => {
     const other = await secondDevice(browser, await boardWithCard(page))
     // The deadline picker is a lazy chunk and this harness blocks the service
     // worker that precaches it, so load it once before going offline.
-    await setDeadline(other, TITLE, "No deadline")
+    await setDeadline(other, TITLE, "Clear")
     await expect(syncIndicator(other)).toHaveAccessibleName("Synced")
 
     await setOffline([page, other], true)
     await editBodyOffline(page, "line one\nline two\nline three")
-    await setDeadline(other, TITLE, "In a week")
+    await setDeadline(other, TITLE, "In 7d")
     await setOffline([page, other], false)
 
     for (const device of [page, other]) {

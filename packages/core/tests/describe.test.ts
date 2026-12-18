@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest"
+import { setTimeZone } from "@doska/utils"
+import { afterEach, describe, expect, it } from "vitest"
 import { describeEntry } from "../src/api/history/describe"
 import type { HistoryEntry } from "../src/types"
 
@@ -73,6 +74,33 @@ describe("describeEntry", () => {
       text("to"),
       chip("High"),
     ])
+  })
+
+  describe("deadline schedule", () => {
+    afterEach(() => setTimeZone(null))
+
+    const schedule = {
+      deadline: "2030-10-09",
+      deadlineTime: "17:00",
+      startDate: null,
+      startTime: null,
+      deadlineTz: "Europe/Berlin",
+    }
+
+    it("shows a bare date from an older row", () => {
+      const data = { field: "deadline", from: "", to: "2030-10-09" }
+      expect(describeEntry(entry("edit", data)).at(-1)).toEqual(
+        chip("09.10.2030")
+      )
+    })
+
+    it("shows the time in the viewer's zone", () => {
+      setTimeZone("Asia/Tokyo")
+      const data = { field: "deadline", from: null, to: schedule }
+      expect(describeEntry(entry("edit", data)).at(-1)).toEqual(
+        chip("10.10.2030 00:00")
+      )
+    })
   })
 
   it("cleared deadline", () => {

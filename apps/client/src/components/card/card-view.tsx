@@ -1,3 +1,4 @@
+import type { Schedule } from "@doska/contract"
 import {
   Card as CardBase,
   CardAction,
@@ -53,7 +54,7 @@ interface IProps extends DetailedHTMLProps<
   isArchived?: boolean
   /** Omit to leave the body's task checkboxes inert. */
   onChangeBody?: (body: string) => void
-  onChangeDeadline?: (deadline: string | null) => void
+  onChangeDeadline?: (schedule: Schedule) => void
   onChangePriority?: (priority: string) => void
   /** The card's attachments, drawn by whoever can resolve their URLs. */
   attachments?: ReactNode

@@ -6,6 +6,7 @@ import {
   deleteBoard,
   retitleCard,
   signIn,
+  sidebarSignIn,
   syncIndicator,
 } from "../helpers";
 
@@ -17,8 +18,7 @@ import {
  * state, which would be racy to catch.
  */
 test.describe("sync indicator", () => {
-  // Sync is gated, so sign in first — otherwise the indicator reads
-  // "Sign in to sync" instead of reconciling.
+  // Sync is gated, so sign in first — otherwise there is no indicator at all.
   test.beforeEach(async ({ page }) => {
     await signIn(page);
   });
@@ -94,5 +94,17 @@ test.describe("sync indicator", () => {
     // whether the deleted board left anything stranded. It should be saved.
     await createBoard(page);
     await expect(syncIndicator(page)).toHaveAccessibleName("Synced");
+  });
+});
+
+test.describe("sync indicator, signed out", () => {
+  test("a board leaves the sign-in prompt to the sidebar", async ({ page }) => {
+    await createBoard(page);
+    await expect(sidebarSignIn(page)).toBeVisible();
+
+    await expect(
+      page.getByRole("button", { name: "Sign in to sync", exact: true })
+    ).toHaveCount(1);
+    await expect(syncIndicator(page)).toHaveCount(0);
   });
 });

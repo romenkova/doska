@@ -29,6 +29,10 @@ export function useCreateCardFromTemplate(deckId: string) {
         priority: template.priority,
         tags: template.tags,
         deadline: template.deadline,
+        deadlineTime: template.deadlineTime,
+        startDate: template.startDate,
+        startTime: template.startTime,
+        deadlineTz: template.deadlineTz,
       }),
     onSettled: () => qc.invalidateQueries({ queryKey: keys.board(deckId) }),
   })
@@ -101,6 +105,10 @@ export type CardPatch = Partial<
     | "title"
     | "body"
     | "deadline"
+    | "deadlineTime"
+    | "startDate"
+    | "startTime"
+    | "deadlineTz"
     | "priority"
     | "tags"
     | "users"
