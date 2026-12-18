@@ -1,5 +1,5 @@
 import type { Root } from "mdast"
-import type { ReactNode } from "react"
+import { createElement, Fragment, type ReactNode } from "react"
 import { markdownExtra, type MdNode } from "./parse"
 import { imageSource, linkUrl, type ImageSource } from "./url"
 import type {
@@ -15,12 +15,28 @@ export interface RenderOptions {
    * index in document order, matching `taskProgress` / `toggleTaskByIndex`.
    */
   onToggleTask?: (index: number) => void
+  renderTaskList?: RenderTaskList
 }
+
+export interface TaskListItem {
+  /** Stable within its list, for a renderer that reorders items. */
+  key: string
+  checked: boolean
+  text: string
+  node: ReactNode
+}
+
+/** Takes over an unordered list holding tasks; `renderList` draws the default list. */
+export type RenderTaskList = (
+  items: TaskListItem[],
+  renderList: (nodes: ReactNode[]) => ReactNode
+) => ReactNode
 
 interface Ctx {
   adapter: MarkdownAdapter
   definitions: Map<string, { url: string; alt: string }>
   onToggleTask?: (index: number) => void
+  renderTaskList?: RenderTaskList
   /**
    * Running count of addressable task checkboxes. Mutated during the pass and
    * created fresh for each one, so a double render (StrictMode, concurrent)
@@ -282,19 +298,29 @@ function renderBlock(node: MdNode, ctx: Ctx, key: string): ReactNode {
       const ordered = node.ordered === true
       const start = node.start ?? 1
       const spread = node.spread === true
-      return adapter.list(
-        ordered,
-        start,
-        (node.children ?? []).map((item, i) =>
-          renderListItem(
-            item,
-            nested(ctx),
-            { ordered, number: start + i, spread },
-            String(i)
-          )
-        ),
-        key
+      const children = node.children ?? []
+      const items = children.map((item, i) =>
+        renderListItem(
+          item,
+          nested(ctx),
+          { ordered, number: start + i, spread },
+          String(i)
+        )
       )
+      const hasTasks = children.some((item) => item.checked != null)
+      if (ctx.renderTaskList && !ordered && hasTasks) {
+        const taskItems = children.map((item, i) => ({
+          key: String(i),
+          checked: item.checked === true,
+          text: flatten(item),
+          node: items[i],
+        }))
+        const custom = ctx.renderTaskList(taskItems, (nodes) =>
+          adapter.list(false, 1, nodes, key)
+        )
+        return createElement(Fragment, { key }, custom)
+      }
+      return adapter.list(ordered, start, items, key)
     }
 
     case "blockquote":
@@ -356,6 +382,7 @@ export function renderMarkdown(
     adapter,
     definitions,
     onToggleTask: options.onToggleTask,
+    renderTaskList: options.renderTaskList,
     tasks: { seen: 0 },
     muted: false,
     tight: false,

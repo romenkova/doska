@@ -20,7 +20,11 @@ export function Markdown({ children, className, onToggleTask }: IProps) {
   const tree = useMemo(() => parseMarkdown(children), [children])
 
   const content = useMemo(
-    () => renderMarkdown(tree, createWebAdapter(renderers), { onToggleTask }),
+    () =>
+      renderMarkdown(tree, createWebAdapter(renderers), {
+        onToggleTask,
+        renderTaskList: renderers.renderTaskList,
+      }),
     [tree, renderers, onToggleTask]
   )
 

@@ -1,0 +1,21 @@
+{
+  "name": "@doska-plugins/done-tasks",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.tsx --bundle --format=iife --minify --define:process.env.NODE_ENV='\"production\"' --outfile=dist/main.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@doska/plugin-sdk": "workspace:*",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@doska/configs": "workspace:*",
+    "@types/react": "~19.2.18",
+    "esbuild": "^0.28.2",
+    "typescript": "~6"
+  }
+}

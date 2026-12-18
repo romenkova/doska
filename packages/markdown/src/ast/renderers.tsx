@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import type { RenderTaskList } from "./render"
 import { MarkdownRenderersContext } from "./use-markdown-renderers"
 
 /**
@@ -15,6 +16,7 @@ export interface MarkdownRenderers {
   renderWikilink?: (target: string, alias?: string) => ReactNode
   /** Makes `#tag` chips clickable. */
   onTagClick?: (name: string) => void
+  renderTaskList?: RenderTaskList
 }
 
 /**
