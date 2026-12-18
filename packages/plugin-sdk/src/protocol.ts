@@ -69,3 +69,19 @@ export const ELEMENTS = {
 
 /** Box tones, so plugin colours stay inside the app's palette. */
 export type Tone = "muted" | "subtle" | "accent"
+
+/** Bumped when a protocol change would break plugins built against the old one. */
+export const SDK_VERSION = 1
+
+export type Permission = "updateCard"
+
+/** `doska-plugin.json`, published next to the bundle. */
+export interface PluginManifest {
+  id: string
+  name: string
+  version: string
+  sdk: number
+  /** The bundle, relative to the manifest's URL. */
+  main: string
+  permissions: Permission[]
+}

@@ -2,26 +2,39 @@ import { RemoteReceiver } from "@remote-dom/core/receivers"
 import type {
   CardDates,
   HostMessage,
+  PluginManifest,
   PluginMessage,
   SlotName,
   SlotProps,
   ViewInfo,
 } from "@doska/plugin-sdk/protocol"
+import {
+  deleteInstalled,
+  fetchPlugin,
+  isDevUrl,
+  listInstalled,
+  saveInstalled,
+  type InstalledPlugin,
+} from "./plugin-store"
 
 export interface LoadedPlugin {
-  /** The plugin's folder name. */
   id: string
+  manifest: PluginManifest
   port: MessagePort
   slots: SlotName[]
   boardView?: ViewInfo
   iframe: HTMLIFrameElement
 }
 
-// Dev-only loading: whatever `pnpm build` left in plugins/*/dist.
-const bundles = import.meta.glob<string>("../../../../plugins/*/dist/main.js", {
-  query: "?raw",
-  import: "default",
-})
+// The plugins in this repo: whatever `pnpm build` left in plugins/*/dist.
+const repoManifests = import.meta.glob<PluginManifest>(
+  "../../../../plugins/*/doska-plugin.json",
+  { eager: true, import: "default" }
+)
+const repoBundles = import.meta.glob<string>(
+  "../../../../plugins/*/dist/main.js",
+  { query: "?raw", import: "default" }
+)
 
 // Opaque origin, no network. The worker keeps plugin code off the main thread;
 // a classic blob worker is the only kind every engine starts from here.
@@ -39,6 +52,8 @@ addEventListener("message", (event) => {
 
 // Replaced, never mutated, so `getPlugins` is a stable store snapshot.
 let plugins: LoadedPlugin[] = []
+let installed: InstalledPlugin[] = []
+const devWatchers = new Map<string, ReturnType<typeof setInterval>>()
 const receivers = new Map<string, RemoteReceiver>()
 const versions = new Map<string, number>()
 const mounted = new Map<string, string>()
@@ -69,7 +84,8 @@ function isValidDates(dates: CardDates) {
   )
 }
 
-async function startPlugin(id: string, code: string) {
+async function startPlugin(manifest: PluginManifest, code: string) {
+  const id = manifest.id
   const iframe = document.createElement("iframe")
   iframe.sandbox.add("allow-scripts")
   iframe.hidden = true
@@ -85,6 +101,7 @@ async function startPlugin(id: string, code: string) {
       const previous = pluginById(id)
       const next: LoadedPlugin = {
         id,
+        manifest,
         port: port1,
         slots: data.slots,
         boardView: data.boardView,
@@ -99,7 +116,11 @@ async function startPlugin(id: string, code: string) {
       return
     }
     if (data.type === "updateCard") {
-      if (isValidDates(data.dates)) cardWriter?.(data.card, data.dates)
+      if (
+        manifest.permissions.includes("updateCard") &&
+        isValidDates(data.dates)
+      )
+        cardWriter?.(data.card, data.dates)
       return
     }
     const receiver = receivers.get(data.id)
@@ -112,20 +133,63 @@ async function startPlugin(id: string, code: string) {
   iframe.contentWindow?.postMessage({ code, port: port2 }, "*", [port2])
 }
 
+function stopPlugin(id: string) {
+  clearInterval(devWatchers.get(id))
+  devWatchers.delete(id)
+  const plugin = pluginById(id)
+  if (!plugin) return
+  plugins = plugins.filter((other) => other !== plugin)
+  notify()
+  plugin.port.close()
+  plugin.iframe.remove()
+}
+
+// Polls rather than relying on one dev server's reload protocol.
+function watchDevPlugin(id: string, url: string) {
+  let last: string | null = null
+  async function check() {
+    try {
+      const { manifest, code } = await fetchPlugin(url)
+      if (code === last) return
+      last = code
+      void startPlugin(manifest, code)
+    } catch {
+      // The dev server isn't up yet, or is mid-rebuild.
+    }
+  }
+  void check()
+  devWatchers.set(id, setInterval(check, 1000))
+}
+
+function startInstalled(plugin: InstalledPlugin) {
+  if (plugin.dev) watchDevPlugin(plugin.manifest.id, plugin.url)
+  else void startPlugin(plugin.manifest, plugin.code)
+}
+
+async function startAll() {
+  for (const [path, manifest] of Object.entries(repoManifests)) {
+    const load = repoBundles[path.replace("doska-plugin.json", manifest.main)]
+    if (load) void load().then((code) => startPlugin(manifest, code))
+  }
+  installed = await listInstalled()
+  notify()
+  for (const plugin of installed) startInstalled(plugin)
+}
+
 // Sent by the `doska-plugin-hot-reload` plugin in vite.config.ts.
 import.meta.hot?.on(
   "doska:plugin-update",
   ({ id, code }: { id: string; code: string }) => {
-    // Before the first slot mounts nothing is loaded; that load reads fresh code.
-    if (started) void startPlugin(id, code)
+    // Not loaded yet: its first load reads the fresh code anyway.
+    const plugin = pluginById(id)
+    if (plugin) void startPlugin(plugin.manifest, code)
   }
 )
 
 export function subscribe(listener: () => void) {
   if (!started) {
     started = true
-    for (const [path, load] of Object.entries(bundles))
-      void load().then((code) => startPlugin(pluginId(path), code))
+    void startAll()
   }
   listeners.add(listener)
   return () => {
@@ -133,9 +197,33 @@ export function subscribe(listener: () => void) {
   }
 }
 
-function pluginId(path: string) {
-  const parts = path.split("/")
-  return parts[parts.length - 3]!
+export function getInstalled() {
+  return installed
+}
+
+/** Fetches a plugin without installing it, so its permissions can be shown first. */
+export function previewPlugin(url: string) {
+  return fetchPlugin(url)
+}
+
+export async function installPlugin(url: string) {
+  const dev = isDevUrl(url)
+  const { manifest, code } = await fetchPlugin(url)
+  const plugin: InstalledPlugin = { manifest, url, code: dev ? "" : code, dev }
+  await saveInstalled(plugin)
+  stopPlugin(manifest.id)
+  installed = [
+    ...installed.filter((other) => other.manifest.id !== manifest.id),
+    plugin,
+  ]
+  notify()
+  startInstalled(plugin)
+}
+
+export async function uninstallPlugin(id: string) {
+  await deleteInstalled(id)
+  installed = installed.filter((plugin) => plugin.manifest.id !== id)
+  stopPlugin(id)
 }
 
 export function getPlugins() {

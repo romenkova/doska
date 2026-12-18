@@ -8,6 +8,7 @@ import { SettingsSection } from "./section"
 import { SettingsRow } from "./settings-row"
 import { AppearanceSection } from "./sections/appearance"
 import { CardViewSection } from "./sections/card-view"
+import { PluginsSection } from "./sections/plugins"
 import { QuickNoteSection } from "./sections/quick-note"
 import { TimeZoneSection } from "./sections/time-zone"
 import { UpdatesSection } from "./sections/updates"
@@ -39,6 +40,7 @@ export function SettingsModal({
           <CardViewSection />
           <TimeZoneSection />
           <QuickNoteSection />
+          <PluginsSection />
           <SettingsSection>
             <div className="flex flex-col">
               {isAdmin && (
